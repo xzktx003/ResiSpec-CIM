@@ -41,7 +41,7 @@ ResiSpec-CIM/
 ├── tests/                        # CPU-only pytest verification suite (RTL bit-exactness & physical invariants)
 ├── data/                         # Coupled real-model DFlash & MoE routing evaluation traces (.npz / .json)
 ├── results/                      # Verified JSON experimental & EDA signoff ledgers + ECP5-85K .bit bitstream
-└── docs/                         # Chinese flagship manuscript, consolidated evidence JSON, & 53 candidate figures
+└── docs/                         # Chinese flagship manuscript, consolidated evidence JSON, & candidate figures
 ```
 
 ---
@@ -62,8 +62,8 @@ CUDA_VISIBLE_DEVICES="" pytest tests/ -v
 # 2. Verify manuscript-to-JSON numerical integrity
 CUDA_VISIBLE_DEVICES="" python scripts/verify_v50_paper.py
 
-# 3. Switch among multi-engine ISSCC / JSSC / DAC figure candidate styles (A / B / C / D)
-CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A
+# 3. Reproduce the paper figures with the corrected D2 architecture in Figure 1
+CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A --set fig1_v50_unified_architecture D2
 
 # 4. Compile the English IEEEtran LaTeX paper (requires pdflatex + bibtex)
 make -C paper_latex
