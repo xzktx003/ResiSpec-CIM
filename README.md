@@ -1,6 +1,6 @@
 # ResiSpec-CIM
 
-**ResiSpec-CIM: A Heterogeneous Compute-in-Memory and 3D Near-Memory Processing Co-Design Architecture for Speculative Inference of Hybrid Linear-Attention and Fine-Grained Sparse MoE LLMs**
+**ResiSpec-CIM: Co-Designing SRAM Compute-in-Memory and 3D Near-Memory Processing for Speculative Inference of Hybrid Linear-Attention and Fine-Grained MoE LLMs**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Paper: IEEEtran PDF](https://img.shields.io/badge/Paper-IEEEtran%20LaTeX%20%26%20PDF-crimson)](paper_latex/ResiSpec_CIM_arXiv.pdf)
@@ -23,11 +23,12 @@
 ```text
 ResiSpec-CIM/
 ├── paper_latex/                  # Full English IEEEtran double-column LaTeX source & compiled PDFs
-│   ├── main.tex                  # Main manuscript (nonymousfalse for arXiv; nonymoustrue for double-blind)
+│   ├── main.tex                  # Main manuscript (\anonymousfalse for arXiv; \anonymoustrue for double-blind)
 │   ├── references.bib            # Complete 59-entry verified BibTeX database
-│   ├── ResiSpec_CIM_arXiv.pdf    # Compiled arXiv / Camera-Ready PDF
+│   ├── ResiSpec_CIM_arXiv.pdf    # Preprint PDF with authors
 │   ├── ResiSpec_CIM_DoubleBlind.pdf
 │   ├── ResiSpec_CIM_arXiv_source.tar.gz
+│   ├── ResiSpec_CIM_DoubleBlind_source.tar.gz
 │   └── figures/                  # 16 vector PDF + 300-DPI PNG figures
 ├── rtl/                          # Synthesizable Verilog-2005 RTL (204-pin single-clock digital subsystem)
 │   ├── resispec_soc_top_v5.v     # Top-level digital control & state transaction SoC
@@ -62,17 +63,23 @@ CUDA_VISIBLE_DEVICES="" pytest tests/ -v
 # 2. Verify manuscript-to-JSON numerical integrity
 CUDA_VISIBLE_DEVICES="" python scripts/verify_v50_paper.py
 
-# 3. Reproduce the paper figures with D2 for Figures 1 and 2 and the light palette for Figures 3 and 6
-CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A --set fig1_v50_unified_architecture D2 --set fig_hw_gdn_rankk_datapath D2 --set fig2_gdn_rankk_physics_and_partial_commit C --set fig4_dual_rtl_pipeline_and_uq816_convergence C
+# 3. Reproduce the paper figures with D2 for Figures 1 and 2 and the light palette for Figures 3, 4, and 6
+CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A --set fig1_v50_unified_architecture D2 --set fig_hw_gdn_rankk_datapath D2 --set fig2_gdn_rankk_physics_and_partial_commit C --set fig3_moe_skew_w4a8_probes_and_po2_conflicts C --set fig4_dual_rtl_pipeline_and_uq816_convergence C
 
 # 4. Compile the English IEEEtran LaTeX paper (requires pdflatex + bibtex)
 make -C paper_latex
 ```
 
-### Dual-Mode LaTeX Compilation (arXiv vs. Double-Blind Conference Review)
-At the top of [`paper_latex/main.tex`](paper_latex/main.tex):
-- `\anonymousfalse` *(default)*: compiles the **arXiv / Camera-Ready** edition with author placeholders and this repository link.
-- `\anonymoustrue`: compiles the **Double-Blind Review** edition (`Anonymous Authors` and anonymized artifact notice) compliant with ISCA, MICRO, HPCA, ASPLOS, DAC, and ICCAD policies.
+### Manuscript editions
+
+| Edition | PDF | LaTeX sources |
+| --- | --- | --- |
+| Preprint with authors, affiliation, contact email and repository link | [Preprint PDF](paper_latex/ResiSpec_CIM_arXiv.pdf) | [arXiv source archive](paper_latex/ResiSpec_CIM_arXiv_source.tar.gz) |
+| Anonymous review copy | [Review PDF](paper_latex/ResiSpec_CIM_DoubleBlind.pdf) | [Anonymized source archive](paper_latex/ResiSpec_CIM_DoubleBlind_source.tar.gz) |
+
+`make -C paper_latex` builds both PDFs and the arXiv source archive. The separate review archive omits the author definitions and repository URL. Setting `\anonymoustrue` in [main.tex](paper_latex/main.tex) hides them in the PDF but leaves them in the source.
+
+[Figure 4](paper_latex/figures/fig3_moe_skew_w4a8_probes_and_po2_conflicts.pdf) uses variant C. Its filename starts with `fig3_moe_skew`.
 
 ---
 

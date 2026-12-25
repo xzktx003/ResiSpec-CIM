@@ -7,9 +7,9 @@
 \newif\ifanonymous
 \anonymousfalse % <-- Change to \anonymoustrue for double-blind review
 
-% Editable Author & Affiliation Placeholders (used when \anonymousfalse)
-\newcommand{\AuthorNames}{Author Name\IEEEauthorrefmark{1}, Co-Author Name\IEEEauthorrefmark{1}}
-\newcommand{\AuthorAffils}{\IEEEauthorrefmark{1}Institution / Research Lab \quad \texttt{author@domain.edu}}
+% All authors share one affiliation. Only the arXiv edition lists contact details.
+\newcommand{\AuthorNames}{Zukang Xu, Xing Hu, Jiangyong Yu, Cheng Xu, Chuyuan Wei, Jing Huang, Dawei Yang, and Xin Si}
+\newcommand{\AuthorAffils}{houmo.ai\quad\texttt{zukang.xu@houmo.ai}}
 \newcommand{\ArtifactRepoURL}{\url{https://github.com/xzktx003/ResiSpec-CIM}}
 
 \newcommand{\RepoLink}{\ifanonymous\textit{[Anonymous Artifact Repository for Double-Blind Review]}\else\ArtifactRepoURL\fi}
@@ -25,6 +25,11 @@
 \usepackage{url}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
+\ifanonymous
+  \hypersetup{pdfauthor={Anonymous Authors}}
+\else
+  \hypersetup{pdfauthor={\AuthorNames}}
+\fi
 
 % Shrink wide multi-column tables to \textwidth without magnifying narrower tables
 \newsavebox{\tablebox}
@@ -77,7 +82,9 @@
 \linespread{0.976}\selectfont
 \begin{document}
 
-\title{ResiSpec-CIM: Co-Designing SRAM Compute-in-Memory and 3D Near-Memory Processing for Speculative Inference of Hybrid Linear-Attention and Fine-Grained MoE LLMs}
+\newcommand{\PaperTitle}{ResiSpec-CIM: Co-Designing SRAM Compute-in-Memory and 3D Near-Memory Processing for Speculative Inference of Hybrid Linear-Attention and Fine-Grained MoE LLMs}
+\title{\PaperTitle}
+\hypersetup{pdftitle={\PaperTitle}}
 
 \author{%
 \ifanonymous
