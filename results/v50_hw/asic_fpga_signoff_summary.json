@@ -1,0 +1,602 @@
+{
+  "toolchain": {
+    "yosys": "Yosys 0.71+",
+    "openroad": "OpenROAD f12e2f474",
+    "nextpnr_ecp5": "yowasp-nextpnr-ecp5 0.11.1",
+    "gdstk": "1.0.2"
+  },
+  "vcd_switching_activity": {
+    "vcd_path": "results/v50_hw/waveforms/live_qwen36_hil_verilator.vcd",
+    "parse_time_s": 8.17,
+    "clock_edges_sampled": 346014,
+    "dut_signal_bits": 68100,
+    "dut_global_toggle_rate_per_cyc": 0.00039,
+    "probe_active_window_bits": 1989,
+    "probe_active_cycles": 57352,
+    "probe_active_duty_cycle": 0.1658,
+    "probe_active_toggle_rate_per_cyc": 0.0561,
+    "opensta_signoff_activity": 0.0561,
+    "opensta_signoff_duty": 0.5
+  },
+  "multi_pdk_opensta": {
+    "sky130hd_130nm": {
+      "w4a8_probe_top8_v5": {
+        "critical_path_ns": 6.51,
+        "fmax_mhz": 153.53,
+        "wns_ns": -4.51,
+        "tns_ns": -1947.99,
+        "meets_500mhz": false,
+        "placed_area_um2": 147884.0,
+        "utilization_pct": 45.0,
+        "power_500mhz_mw": {
+          "internal_mw": 18.4,
+          "switching_mw": 8.19,
+          "leakage_mw": 6e-05,
+          "total_mw": 26.6
+        },
+        "openroad_time_s": 74.3,
+        "netlist_v": "build/signoff_v50/w4a8_probe_top8_v5_sky130hd_130nm.v",
+        "yosys_cells": 21525,
+        "yosys_stdcell_area_um2": 115753.517,
+        "synth_time_s": 4.2
+      },
+      "nmp_po2_spill_arbiter_v5": {
+        "critical_path_ns": 20.52,
+        "fmax_mhz": 48.73,
+        "wns_ns": -18.52,
+        "tns_ns": -4177.79,
+        "meets_500mhz": false,
+        "placed_area_um2": 258035.0,
+        "utilization_pct": 43.0,
+        "power_500mhz_mw": {
+          "internal_mw": 76.7,
+          "switching_mw": 14.1,
+          "leakage_mw": 0.0001,
+          "total_mw": 90.7
+        },
+        "openroad_time_s": 76.98,
+        "netlist_v": "build/signoff_v50/nmp_po2_spill_arbiter_v5_sky130hd_130nm.v",
+        "yosys_cells": 29604,
+        "yosys_stdcell_area_um2": 208402.374,
+        "synth_time_s": 5.78
+      },
+      "gdn_rankk_commit_v5": {
+        "critical_path_ns": 4.13,
+        "fmax_mhz": 241.88,
+        "wns_ns": -2.13,
+        "tns_ns": -328.12,
+        "meets_500mhz": false,
+        "placed_area_um2": 632697.0,
+        "utilization_pct": 44.0,
+        "power_500mhz_mw": {
+          "internal_mw": 25.4,
+          "switching_mw": 49.8,
+          "leakage_mw": 0.00029,
+          "total_mw": 75.2
+        },
+        "openroad_time_s": 107.61,
+        "netlist_v": "build/signoff_v50/gdn_rankk_commit_v5_sky130hd_130nm.v",
+        "yosys_cells": 105734,
+        "yosys_stdcell_area_um2": 510284.403,
+        "synth_time_s": 15.64
+      },
+      "ra_prism_v5_ctrl": {
+        "critical_path_ns": 15.07,
+        "fmax_mhz": 66.37,
+        "wns_ns": -13.07,
+        "tns_ns": -2162.59,
+        "meets_500mhz": false,
+        "placed_area_um2": 1201068.0,
+        "utilization_pct": 44.0,
+        "power_500mhz_mw": {
+          "internal_mw": 60.1,
+          "switching_mw": 25.9,
+          "leakage_mw": 0.00052,
+          "total_mw": 86.0
+        },
+        "openroad_time_s": 233.28,
+        "netlist_v": "build/signoff_v50/ra_prism_v5_ctrl_sky130hd_130nm.v",
+        "yosys_cells": 189358,
+        "yosys_stdcell_area_um2": 957515.834,
+        "synth_time_s": 6.21
+      },
+      "gdn_rankk_replay_mac16_v5": {
+        "critical_path_ns": 8.16,
+        "fmax_mhz": 122.55,
+        "wns_ns": -6.16,
+        "tns_ns": -767.39,
+        "meets_500mhz": false,
+        "placed_area_um2": 619917.0,
+        "utilization_pct": 44.0,
+        "power_500mhz_mw": {
+          "internal_mw": 20.3,
+          "switching_mw": 48.8,
+          "leakage_mw": 0.00028,
+          "total_mw": 69.1
+        },
+        "openroad_time_s": 234.94,
+        "netlist_v": "build/signoff_v50/gdn_rankk_replay_mac16_v5_sky130hd_130nm.v",
+        "yosys_cells": 102908,
+        "yosys_stdcell_area_um2": 492837.67,
+        "synth_time_s": 14.23
+      },
+      "resispec_soc_top_v5": {
+        "critical_path_ns": 20.63,
+        "fmax_mhz": 48.48,
+        "wns_ns": -18.63,
+        "tns_ns": -27523.82,
+        "meets_500mhz": false,
+        "placed_area_um2": 2445866.0,
+        "utilization_pct": 43.0,
+        "power_500mhz_mw": {
+          "internal_mw": 289.0,
+          "switching_mw": 186.0,
+          "leakage_mw": 0.00103,
+          "total_mw": 475.0
+        },
+        "openroad_time_s": 389.36,
+        "netlist_v": "build/signoff_v50/resispec_soc_top_v5_sky130hd_130nm.v",
+        "yosys_cells": 369677,
+        "yosys_stdcell_area_um2": 1975075.504,
+        "synth_time_s": 34.67
+      }
+    },
+    "nangate45_45nm": {
+      "w4a8_probe_top8_v5": {
+        "critical_path_ns": 1.57,
+        "fmax_mhz": 636.83,
+        "wns_ns": 0.0,
+        "tns_ns": 0.0,
+        "meets_500mhz": true,
+        "placed_area_um2": 29718.0,
+        "utilization_pct": 42.0,
+        "power_500mhz_mw": {
+          "internal_mw": 2.48,
+          "switching_mw": 1.32,
+          "leakage_mw": 0.699,
+          "total_mw": 4.5
+        },
+        "openroad_time_s": 18.47,
+        "netlist_v": "build/signoff_v50/w4a8_probe_top8_v5_nangate45_45nm.v",
+        "yosys_cells": 22124,
+        "yosys_stdcell_area_um2": 24818.066,
+        "synth_time_s": 5.5
+      },
+      "nmp_po2_spill_arbiter_v5": {
+        "critical_path_ns": 4.11,
+        "fmax_mhz": 243.54,
+        "wns_ns": -2.11,
+        "tns_ns": -274.41,
+        "meets_500mhz": false,
+        "placed_area_um2": 49690.0,
+        "utilization_pct": 39.0,
+        "power_500mhz_mw": {
+          "internal_mw": 9.49,
+          "switching_mw": 2.45,
+          "leakage_mw": 1.02,
+          "total_mw": 13.0
+        },
+        "openroad_time_s": 50.18,
+        "netlist_v": "build/signoff_v50/nmp_po2_spill_arbiter_v5_nangate45_45nm.v",
+        "yosys_cells": 26387,
+        "yosys_stdcell_area_um2": 45249.526,
+        "synth_time_s": 6.04
+      },
+      "gdn_rankk_commit_v5": {
+        "critical_path_ns": 1.08,
+        "fmax_mhz": 921.86,
+        "wns_ns": 0.0,
+        "tns_ns": 0.0,
+        "meets_500mhz": true,
+        "placed_area_um2": 149128.0,
+        "utilization_pct": 45.0,
+        "power_500mhz_mw": {
+          "internal_mw": 9.27,
+          "switching_mw": 12.6,
+          "leakage_mw": 3.7,
+          "total_mw": 25.5
+        },
+        "openroad_time_s": 101.7,
+        "netlist_v": "build/signoff_v50/gdn_rankk_commit_v5_nangate45_45nm.v",
+        "yosys_cells": 111849,
+        "yosys_stdcell_area_um2": 114876.356,
+        "synth_time_s": 25.91
+      },
+      "gdn_rankk_replay_mac16_v5": {
+        "critical_path_ns": 2.0,
+        "fmax_mhz": 500.0,
+        "wns_ns": 0.0,
+        "tns_ns": 0.0,
+        "meets_500mhz": true,
+        "placed_area_um2": 142214.0,
+        "utilization_pct": 45.0,
+        "power_500mhz_mw": {
+          "internal_mw": 8.5,
+          "switching_mw": 12.2,
+          "leakage_mw": 3.53,
+          "total_mw": 24.3
+        },
+        "openroad_time_s": 93.37,
+        "netlist_v": "build/signoff_v50/gdn_rankk_replay_mac16_v5_nangate45_45nm.v",
+        "yosys_cells": 108328,
+        "yosys_stdcell_area_um2": 111427.4,
+        "synth_time_s": 23.37
+      },
+      "ra_prism_v5_ctrl": {
+        "critical_path_ns": 3.56,
+        "fmax_mhz": 281.16,
+        "wns_ns": -1.56,
+        "tns_ns": -60.08,
+        "meets_500mhz": false,
+        "placed_area_um2": 259530.0,
+        "utilization_pct": 38.0,
+        "power_500mhz_mw": {
+          "internal_mw": 9.28,
+          "switching_mw": 6.23,
+          "leakage_mw": 6.75,
+          "total_mw": 22.3
+        },
+        "openroad_time_s": 221.92,
+        "netlist_v": "build/signoff_v50/ra_prism_v5_ctrl_nangate45_45nm.v",
+        "yosys_cells": 187585,
+        "yosys_stdcell_area_um2": 242273.864,
+        "synth_time_s": 6.09
+      },
+      "resispec_soc_top_v5": {
+        "critical_path_ns": 4.08,
+        "fmax_mhz": 245.28,
+        "wns_ns": -2.08,
+        "tns_ns": -1036.89,
+        "meets_500mhz": false,
+        "placed_area_um2": 526197.0,
+        "utilization_pct": 40.0,
+        "power_500mhz_mw": {
+          "internal_mw": 50.2,
+          "switching_mw": 41.1,
+          "leakage_mw": 13.0,
+          "total_mw": 104.0
+        },
+        "openroad_time_s": 390.33,
+        "netlist_v": "build/signoff_v50/resispec_soc_top_v5_nangate45_45nm.v",
+        "yosys_cells": 369292,
+        "yosys_stdcell_area_um2": 464264.43,
+        "synth_time_s": 42.3
+      }
+    },
+    "asap7_7nm": {
+      "w4a8_probe_top8_v5": {
+        "critical_path_ns": 1.1772,
+        "fmax_mhz": 849.45,
+        "wns_ns": 0.0,
+        "tns_ns": 0.0,
+        "meets_500mhz": true,
+        "placed_area_um2": 2110.0,
+        "utilization_pct": 28.0,
+        "power_500mhz_mw": {
+          "internal_mw": 0.428,
+          "switching_mw": 0.173,
+          "leakage_mw": 0.00194,
+          "total_mw": 0.603
+        },
+        "openroad_time_s": 22.37,
+        "netlist_v": "build/signoff_v50/w4a8_probe_top8_v5_asap7_7nm.v",
+        "yosys_cells": 24008,
+        "yosys_stdcell_area_um2": 2635.597,
+        "synth_time_s": 3.82
+      },
+      "nmp_po2_spill_arbiter_v5": {
+        "critical_path_ns": 3.2718,
+        "fmax_mhz": 305.64,
+        "wns_ns": -1.2718,
+        "tns_ns": -163.7103,
+        "meets_500mhz": false,
+        "placed_area_um2": 3675.0,
+        "utilization_pct": 30.0,
+        "power_500mhz_mw": {
+          "internal_mw": 1.72,
+          "switching_mw": 0.334,
+          "leakage_mw": 0.00284,
+          "total_mw": 2.05
+        },
+        "openroad_time_s": 84.31,
+        "netlist_v": "build/signoff_v50/nmp_po2_spill_arbiter_v5_asap7_7nm.v",
+        "yosys_cells": 34557,
+        "yosys_stdcell_area_um2": 4248.874,
+        "synth_time_s": 5.19
+      },
+      "gdn_rankk_commit_v5": {
+        "critical_path_ns": 0.9404,
+        "fmax_mhz": 1063.36,
+        "wns_ns": 0.0,
+        "tns_ns": 0.0,
+        "meets_500mhz": true,
+        "placed_area_um2": 9685.0,
+        "utilization_pct": 27.0,
+        "power_500mhz_mw": {
+          "internal_mw": 0.767,
+          "switching_mw": 1.44,
+          "leakage_mw": 0.00922,
+          "total_mw": 2.21
+        },
+        "openroad_time_s": 106.6,
+        "netlist_v": "build/signoff_v50/gdn_rankk_commit_v5_asap7_7nm.v",
+        "yosys_cells": 115570,
+        "yosys_stdcell_area_um2": 12715.335,
+        "synth_time_s": 15.88
+      },
+      "gdn_rankk_replay_mac16_v5": {
+        "critical_path_ns": 1.7192,
+        "fmax_mhz": 581.66,
+        "wns_ns": 0.0,
+        "tns_ns": 0.0,
+        "meets_500mhz": true,
+        "placed_area_um2": 9394.0,
+        "utilization_pct": 27.0,
+        "power_500mhz_mw": {
+          "internal_mw": 0.647,
+          "switching_mw": 1.4,
+          "leakage_mw": 0.00896,
+          "total_mw": 2.06
+        },
+        "openroad_time_s": 98.64,
+        "netlist_v": "build/signoff_v50/gdn_rankk_replay_mac16_v5_asap7_7nm.v",
+        "yosys_cells": 112909,
+        "yosys_stdcell_area_um2": 12380.315,
+        "synth_time_s": 14.57
+      },
+      "ra_prism_v5_ctrl": {
+        "critical_path_ns": 2.4648,
+        "fmax_mhz": 405.72,
+        "wns_ns": -0.4648,
+        "tns_ns": -16.1587,
+        "meets_500mhz": false,
+        "placed_area_um2": 16951.0,
+        "utilization_pct": 27.0,
+        "power_500mhz_mw": {
+          "internal_mw": 1.42,
+          "switching_mw": 0.72,
+          "leakage_mw": 0.0162,
+          "total_mw": 2.16
+        },
+        "openroad_time_s": 327.62,
+        "netlist_v": "build/signoff_v50/ra_prism_v5_ctrl_asap7_7nm.v",
+        "yosys_cells": 200128,
+        "yosys_stdcell_area_um2": 22180.044,
+        "synth_time_s": 5.81
+      },
+      "resispec_soc_top_v5": {
+        "critical_path_ns": 3.3029,
+        "fmax_mhz": 302.76,
+        "wns_ns": -1.3029,
+        "tns_ns": -516.6658,
+        "meets_500mhz": false,
+        "placed_area_um2": 35663.0,
+        "utilization_pct": 28.0,
+        "power_500mhz_mw": {
+          "internal_mw": 6.97,
+          "switching_mw": 5.01,
+          "leakage_mw": 0.0326,
+          "total_mw": 12.0
+        },
+        "openroad_time_s": 451.07,
+        "netlist_v": "build/signoff_v50/resispec_soc_top_v5_asap7_7nm.v",
+        "yosys_cells": 402243,
+        "yosys_stdcell_area_um2": 45316.769,
+        "synth_time_s": 30.23
+      }
+    },
+    "28nm_calibrated_interp": {
+      "w4a8_probe_top8_v5": {
+        "fmax_mhz": 685.37,
+        "critical_path_ns": 1.4591,
+        "placed_area_um2": 15139.53,
+        "power_500mhz_mw": {
+          "total_mw": 2.6955
+        },
+        "method": "calibrated_log_node_interp_45nm_to_7nm_vdd_0.9V"
+      },
+      "nmp_po2_spill_arbiter_v5": {
+        "fmax_mhz": 258.06,
+        "critical_path_ns": 3.8751,
+        "placed_area_um2": 25578.89,
+        "power_500mhz_mw": {
+          "total_mw": 8.1171
+        },
+        "method": "calibrated_log_node_interp_45nm_to_7nm_vdd_0.9V"
+      },
+      "ra_prism_v5_ctrl": {
+        "fmax_mhz": 308.72,
+        "critical_path_ns": 3.2392,
+        "placed_area_um2": 129430.35,
+        "power_500mhz_mw": {
+          "total_mw": 12.2968
+        },
+        "method": "calibrated_log_node_interp_45nm_to_7nm_vdd_0.9V"
+      },
+      "gdn_rankk_commit_v5": {
+        "fmax_mhz": 956.04,
+        "critical_path_ns": 1.046,
+        "placed_area_um2": 74264.05,
+        "power_500mhz_mw": {
+          "total_mw": 13.6682
+        },
+        "method": "calibrated_log_node_interp_45nm_to_7nm_vdd_0.9V"
+      },
+      "gdn_rankk_replay_mac16_v5": {
+        "fmax_mhz": 519.66,
+        "critical_path_ns": 1.9243,
+        "placed_area_um2": 71127.97,
+        "power_500mhz_mw": {
+          "total_mw": 12.9519
+        },
+        "method": "calibrated_log_node_interp_45nm_to_7nm_vdd_0.9V"
+      },
+      "resispec_soc_top_v5": {
+        "fmax_mhz": 258.81,
+        "critical_path_ns": 3.8639,
+        "placed_area_um2": 264906.35,
+        "power_500mhz_mw": {
+          "total_mw": 59.965
+        },
+        "method": "calibrated_log_node_interp_45nm_to_7nm_vdd_0.9V"
+      }
+    }
+  },
+  "nangate45_pnr_and_gdsii": {
+    "gdn_rankk_commit_v5": {
+      "critical_path_ns": 1.09,
+      "fmax_mhz": 917.38,
+      "wns_ns": 0.0,
+      "tns_ns": 0.0,
+      "meets_500mhz": true,
+      "placed_area_um2": 149222.0,
+      "utilization_pct": 46.0,
+      "power_500mhz_mw": {
+        "internal_mw": 9.67,
+        "switching_mw": 13.5,
+        "leakage_mw": 3.7,
+        "total_mw": 26.9
+      },
+      "post_route_drc_violations": 0,
+      "pnr_utilization_target_pct": 35,
+      "top_name": "gdn_rankk_commit_v5",
+      "def_path": "build/signoff_v50/gdn_rankk_commit_v5_ng45_u35_routed.def",
+      "gds_path": "results/v50_hw/asic/gdn_rankk_commit_v5.gds",
+      "gds_bytes": 97165404,
+      "png_path": "results/v50_hw/asic/gdn_rankk_commit_v5_layout.png",
+      "die_width_um": 580.905,
+      "die_height_um": 580.905,
+      "die_area_um2": 337450.62,
+      "stdcell_refs": 215899,
+      "unique_stdcells": 74,
+      "routed_wire_segments": 626755,
+      "routed_vias": 759203,
+      "pins_placed": 1402,
+      "verified_gds_cells": 75,
+      "verified_top_refs": 215899,
+      "verified_top_polygons": 5844548,
+      "verified_bbox_um": [
+        [
+          -0.305,
+          -0.33
+        ],
+        [
+          581.295,
+          581.27
+        ]
+      ],
+      "total_pnr_and_gds_time_s": 374.3
+    },
+    "resispec_soc_top_v5": {
+      "critical_path_ns": 4.25,
+      "fmax_mhz": 235.45,
+      "wns_ns": -2.25,
+      "tns_ns": -1091.59,
+      "meets_500mhz": false,
+      "placed_area_um2": 529647.0,
+      "utilization_pct": 40.0,
+      "power_500mhz_mw": {
+        "internal_mw": 64.0,
+        "switching_mw": 59.6,
+        "leakage_mw": 13.0,
+        "total_mw": 137.0
+      },
+      "post_route_drc_violations": 0,
+      "pnr_utilization_target_pct": 35,
+      "top_name": "resispec_soc_top_v5",
+      "def_path": "build/signoff_v50/resispec_soc_top_v5_ng45_u35_routed.def",
+      "gds_path": "results/v50_hw/asic/resispec_soc_top_v5.gds",
+      "gds_bytes": 335869964,
+      "png_path": "results/v50_hw/asic/resispec_soc_top_v5_layout.png",
+      "die_width_um": 1159.725,
+      "die_height_um": 1159.725,
+      "die_area_um2": 1344962.08,
+      "stdcell_refs": 799841,
+      "unique_stdcells": 88,
+      "routed_wire_segments": 2159161,
+      "routed_vias": 2619453,
+      "pins_placed": 204,
+      "verified_gds_cells": 89,
+      "verified_top_refs": 799841,
+      "verified_top_polygons": 20879054,
+      "verified_bbox_um": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1159.725,
+          1159.725
+        ]
+      ],
+      "total_pnr_and_gds_time_s": 1089.94
+    }
+  },
+  "ecp5_85k_fpga": {
+    "resispec_soc_top_v5": {
+      "device": "Lattice ECP5-85K (LFE5UM5G-85F-8BG381C)",
+      "trellis_comb_used": 68306,
+      "trellis_comb_avail": 83640,
+      "trellis_ff_used": 10237,
+      "mult18x18d_used": 156,
+      "mult18x18d_avail": 156,
+      "dp16kd_used": 0,
+      "trellis_io_used": 204,
+      "post_route_fmax_mhz": 16.38,
+      "report_path": "build/fpga/resispec_soc_top_v5_report.json",
+      "config_path": "build/fpga/resispec_soc_top_v5.config",
+      "bitstream_path": "./results/v50_hw/fpga/resispec_soc_top_v5_ecp5_85k.bit",
+      "bitstream_bytes": 1243854,
+      "clock_net_name": "$glbnet$clk$TRELLIS_IO_IN"
+    },
+    "ra_prism_v5_ctrl": {
+      "device": "Lattice ECP5-85K (LFE5UM5G-85F-8BG381C)",
+      "trellis_comb_used": 42376,
+      "trellis_comb_avail": 83640,
+      "trellis_ff_used": 2351,
+      "mult18x18d_used": 33,
+      "mult18x18d_avail": 156,
+      "dp16kd_used": 0,
+      "trellis_io_used": 0,
+      "post_route_fmax_mhz": 34.41,
+      "report_path": "build/fpga/ra_report.json"
+    },
+    "w4a8_probe_top8_v5": {
+      "device": "Lattice ECP5-85K (LFE5UM5G-85F-8BG381C)",
+      "trellis_comb_used": 4573,
+      "trellis_comb_avail": 83640,
+      "trellis_ff_used": 723,
+      "mult18x18d_used": 17,
+      "mult18x18d_avail": 156,
+      "dp16kd_used": 0,
+      "trellis_io_used": 0,
+      "post_route_fmax_mhz": 94.26,
+      "report_path": "build/fpga/w4a8_probe_top8_v5_ooc_report.json"
+    },
+    "gdn_rankk_commit_v5": {
+      "device": "Lattice ECP5-85K (LFE5UM5G-85F-8BG381C)",
+      "trellis_comb_used": 3660,
+      "trellis_comb_avail": 83640,
+      "trellis_ff_used": 247,
+      "mult18x18d_used": 146,
+      "mult18x18d_avail": 156,
+      "dp16kd_used": 0,
+      "trellis_io_used": 0,
+      "post_route_fmax_mhz": 148.61,
+      "report_path": "build/fpga/gdn_rankk_commit_v5_ooc_report.json"
+    },
+    "nmp_po2_spill_arbiter_v5": {
+      "device": "Lattice ECP5-85K (LFE5UM5G-85F-8BG381C)",
+      "trellis_comb_used": 7729,
+      "trellis_comb_avail": 83640,
+      "trellis_ff_used": 3410,
+      "mult18x18d_used": 0,
+      "mult18x18d_avail": 156,
+      "dp16kd_used": 0,
+      "trellis_io_used": 0,
+      "post_route_fmax_mhz": 16.58,
+      "report_path": "build/fpga/nmp_po2_spill_arbiter_v5_ooc_report.json"
+    }
+  },
+  "total_wall_time_s": 2002.35
+}

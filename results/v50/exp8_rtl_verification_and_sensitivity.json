@@ -1,0 +1,230 @@
+{
+  "yosys_dual_rtl_synth": {
+    "tool": "yowasp-yosys 0.71 (synth -flatten -noabc; opt -full; ltp -noff; stat)",
+    "ra_prism_v5_ctrl": {
+      "top_module": "ra_prism_v5_ctrl",
+      "rtl_path": "rtl/ra_prism_v5_ctrl.v",
+      "ltp_gate_levels_reg2reg": 106,
+      "critical_path_ns_est_28nm": 1.908,
+      "meets_500mhz_timing": true,
+      "stage_ltp_levels": {
+        "tier_depth_stage1_v5": 106,
+        "tier_cost_stage2_v5": 42,
+        "tier_surplus_stage3_v5": 42,
+        "congestion_tiebreak_unit_v5": 22
+      },
+      "total_std_logic_cells": 101439,
+      "total_yosys_reported_cells_incl_scopeinfo": 102015,
+      "dff_count": 2351,
+      "cell_breakdown": {
+        "$_AND_": 47512,
+        "$_DFFE_PN0P_": 2347,
+        "$_DFFE_PN1P_": 1,
+        "$_DFF_PN0_": 3,
+        "$_MUX_": 3418,
+        "$_NOT_": 3829,
+        "$_OR_": 16212,
+        "$_XOR_": 28117
+      },
+      "estimated_nand2_equiv_gates": 190444.0,
+      "projected_28nm_area_um2": 85699.8,
+      "projected_28nm_area_mm2": 0.0857,
+      "projected_500mhz_power_mw": 66.6554,
+      "single_cycle_energy_pj_at_500mhz": 133.3108,
+      "log_path": "results/v50/yosys_ra_prism_v5_synth.log",
+      "num_parallel_tiers": 8,
+      "pipeline_stages": 3,
+      "decision_cycles": 3,
+      "decision_latency_ns_at_500mhz": 6.0,
+      "decision_energy_pj_at_500mhz": 399.9324
+    },
+    "gdn_rankk_commit_v5_1slice_ctrl": {
+      "top_module": "gdn_rankk_commit_v5",
+      "rtl_path": "rtl/gdn_rankk_commit_v5.v",
+      "ltp_gate_levels_reg2reg": 64,
+      "critical_path_ns_est_28nm": 1.152,
+      "meets_500mhz_timing": true,
+      "stage_ltp_levels": {
+        "gdn_rankk_replay_mac16_v5": 54
+      },
+      "total_std_logic_cells": 68984,
+      "total_yosys_reported_cells_incl_scopeinfo": 68985,
+      "dff_count": 247,
+      "cell_breakdown": {
+        "$_AND_": 34320,
+        "$_DFFE_PN0P_": 219,
+        "$_DFFE_PN1P_": 1,
+        "$_DFF_PN0_": 26,
+        "$_DFF_PN1_": 1,
+        "$_MUX_": 461,
+        "$_NOT_": 346,
+        "$_OR_": 11463,
+        "$_XOR_": 22147
+      },
+      "estimated_nand2_equiv_gates": 126849.5,
+      "projected_28nm_area_um2": 57082.28,
+      "projected_28nm_area_mm2": 0.057082,
+      "projected_500mhz_power_mw": 44.3973,
+      "single_cycle_energy_pj_at_500mhz": 88.7947,
+      "log_path": "results/v50/yosys_gdn_rankk_commit_v5_synth.log"
+    },
+    "gdn_replay_mac16_v5_slice": {
+      "top_module": "gdn_rankk_replay_mac16_v5",
+      "rtl_path": "rtl/gdn_rankk_commit_v5.v",
+      "ltp_gate_levels_reg2reg": 54,
+      "critical_path_ns_est_28nm": 0.972,
+      "meets_500mhz_timing": true,
+      "stage_ltp_levels": {},
+      "total_std_logic_cells": 65592,
+      "total_yosys_reported_cells_incl_scopeinfo": 65592,
+      "dff_count": 0,
+      "cell_breakdown": {
+        "$_AND_": 32688,
+        "$_MUX_": 368,
+        "$_NOT_": 168,
+        "$_OR_": 10688,
+        "$_XOR_": 21680
+      },
+      "estimated_nand2_equiv_gates": 120268.0,
+      "projected_28nm_area_um2": 54120.6,
+      "projected_28nm_area_mm2": 0.054121,
+      "projected_500mhz_power_mw": 42.0938,
+      "single_cycle_energy_pj_at_500mhz": 84.1876,
+      "log_path": "results/v50/yosys_gdn_mac16_slice_v5_synth.log"
+    },
+    "gdn_commit_1024lane_4cluster_projection": {
+      "num_mac16_slices": 64,
+      "total_lanes_parallel": 1024,
+      "multipliers_per_cycle_rank8": 9216,
+      "k_unroll_per_pass": 8,
+      "sram_bandwidth_bytes_per_cycle": 1024,
+      "sram_bandwidth_bytes_per_cycle_per_dir": 1024,
+      "sram_bandwidth_gbps_at_500mhz": 512.0,
+      "sram_1r1w_agg_bandwidth_gbps_at_500mhz": 1024.0,
+      "fp8_single_state_bytes": 15728640,
+      "fp8_single_state_mib": 15.0,
+      "fp8_rmw_beats_per_pass": 15360,
+      "fp8_single_pass_lat_us_at_500mhz": 30.72,
+      "mxfp6_single_state_bytes": 12288000,
+      "mxfp6_single_state_mib": 11.7188,
+      "mxfp6_rmw_beats_per_pass": 15360,
+      "mxfp6_single_pass_lat_us_at_500mhz": 30.72,
+      "mxfp6_1312lane_slices": 82,
+      "mxfp6_1312lane_rmw_beats_per_pass": 12000,
+      "mxfp6_1312lane_pass_lat_us_at_500mhz": 24.0,
+      "deltalog_fifo_bytes": 3010560,
+      "deltalog_fifo_mib": 2.8711,
+      "fp8_24mb_hybrid_kv_mib": 6.1289,
+      "mxfp6_24mb_hybrid_kv_mib": 9.4102,
+      "dual_bank_33mb_total_mib": 32.8711,
+      "sram_24mb_6t_area_mm2": 12.0,
+      "estimated_nand2_equiv_gates": 7703733.5,
+      "yosys_ge_area_mm2": 3.46668,
+      "opensta_28nm_area_mm2": 4.5536,
+      "projected_28nm_area_mm2": 4.5536,
+      "opensta_28nm_vcd_power_mw": 874.88,
+      "projected_500mhz_power_mw": 2696.3067
+    },
+    "dual_rtl_combined_area_mm2": 4.6393,
+    "dual_rtl_combined_gates_ge": 7894177.5,
+    "evidence_note": "Gate counts, DFF counts, cell breakdown, and ltp_gate_levels are exact Yosys 0.71 outputs on rtl/ra_prism_v5_ctrl.v and rtl/gdn_rankk_commit_v5.v; 64-slice 1,024-lane array, SRAM macro timing, and 28nm area/power are macro-level projections (not commercial PDK P&R sign-off)."
+  },
+  "multipass_q7_error_sweep_k1_16": [
+    {
+      "k_acc": 1,
+      "passes": 1,
+      "max_q7_lsb_err": 2,
+      "mean_q7_lsb_err": 0.9756
+    },
+    {
+      "k_acc": 2,
+      "passes": 1,
+      "max_q7_lsb_err": 3,
+      "mean_q7_lsb_err": 1.4131
+    },
+    {
+      "k_acc": 3,
+      "passes": 1,
+      "max_q7_lsb_err": 4,
+      "mean_q7_lsb_err": 1.9106
+    },
+    {
+      "k_acc": 4,
+      "passes": 1,
+      "max_q7_lsb_err": 5,
+      "mean_q7_lsb_err": 2.3694
+    },
+    {
+      "k_acc": 5,
+      "passes": 1,
+      "max_q7_lsb_err": 6,
+      "mean_q7_lsb_err": 2.8662
+    },
+    {
+      "k_acc": 6,
+      "passes": 1,
+      "max_q7_lsb_err": 7,
+      "mean_q7_lsb_err": 3.3537
+    },
+    {
+      "k_acc": 7,
+      "passes": 1,
+      "max_q7_lsb_err": 7,
+      "mean_q7_lsb_err": 3.7225
+    },
+    {
+      "k_acc": 8,
+      "passes": 1,
+      "max_q7_lsb_err": 8,
+      "mean_q7_lsb_err": 4.2475
+    },
+    {
+      "k_acc": 9,
+      "passes": 2,
+      "max_q7_lsb_err": 8,
+      "mean_q7_lsb_err": 4.7394
+    },
+    {
+      "k_acc": 10,
+      "passes": 2,
+      "max_q7_lsb_err": 10,
+      "mean_q7_lsb_err": 5.2787
+    },
+    {
+      "k_acc": 11,
+      "passes": 2,
+      "max_q7_lsb_err": 10,
+      "mean_q7_lsb_err": 5.7112
+    },
+    {
+      "k_acc": 12,
+      "passes": 2,
+      "max_q7_lsb_err": 11,
+      "mean_q7_lsb_err": 6.1675
+    },
+    {
+      "k_acc": 13,
+      "passes": 2,
+      "max_q7_lsb_err": 11,
+      "mean_q7_lsb_err": 6.5244
+    },
+    {
+      "k_acc": 14,
+      "passes": 2,
+      "max_q7_lsb_err": 11,
+      "mean_q7_lsb_err": 7.0362
+    },
+    {
+      "k_acc": 15,
+      "passes": 2,
+      "max_q7_lsb_err": 12,
+      "mean_q7_lsb_err": 7.4131
+    },
+    {
+      "k_acc": 16,
+      "passes": 2,
+      "max_q7_lsb_err": 14,
+      "mean_q7_lsb_err": 7.8925
+    }
+  ]
+}

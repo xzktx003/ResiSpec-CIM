@@ -1,0 +1,891 @@
+\documentclass[conference]{IEEEtran}
+
+% ==========================================================================
+% Toggle between arXiv / Camera-Ready (\anonymousfalse) and
+% Double-Blind Conference Submission (\anonymoustrue)
+% ==========================================================================
+\newif\ifanonymous
+\anonymousfalse % <-- Change to \anonymoustrue for double-blind review
+
+% Editable Author & Affiliation Placeholders (used when \anonymousfalse)
+\newcommand{\AuthorNames}{Author Name\IEEEauthorrefmark{1}, Co-Author Name\IEEEauthorrefmark{1}}
+\newcommand{\AuthorAffils}{\IEEEauthorrefmark{1}Institution / Research Lab \quad \texttt{author@domain.edu}}
+\newcommand{\ArtifactRepoURL}{\url{https://github.com/xzktx003/ResiSpec-CIM}}
+
+\newcommand{\RepoLink}{\ifanonymous\textit{[Anonymous Artifact Repository for Double-Blind Review]}\else\ArtifactRepoURL\fi}
+
+\IEEEoverridecommandlockouts
+\IfFileExists{cite.sty}{\usepackage{cite}}{}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+% Shrink wide multi-column tables to \textwidth without magnifying narrower tables
+\newsavebox{\tablebox}
+\newcommand{\fittable}[1]{%
+  \sbox{\tablebox}{#1}%
+  \ifdim\wd\tablebox>\textwidth
+    \resizebox{\textwidth}{!}{\usebox{\tablebox}}%
+  \else
+    \usebox{\tablebox}%
+  \fi
+}
+
+% Float and caption spacing tuning for multi-figure, multi-table IEEE layout
+\setcounter{topnumber}{5}
+\setcounter{bottomnumber}{5}
+\setcounter{totalnumber}{10}
+\setcounter{dbltopnumber}{5}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.88}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.88}
+\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{1pt}
+\setlength{\abovedisplayskip}{3pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{3pt plus 1pt minus 1pt}
+\renewcommand{\IEEEbibitemsep}{0pt}
+\makeatletter
+\def\thebibliography#1{\section*{\refname}%
+    \addcontentsline{toc}{section}{\refname}%
+    \fontsize{6.6}{7.4}\selectfont\vskip 0.15\baselineskip plus 0.05\baselineskip%
+    \list{\@biblabel{\@arabic\c@enumiv}}%
+    {\settowidth\labelwidth{\@biblabel{#1}}%
+    \leftmargin\labelwidth
+    \advance\leftmargin\labelsep\relax
+    \itemsep 0pt\relax
+    \parskip 0pt\relax
+    \usecounter{enumiv}%
+    \let\p@enumiv\@empty
+    \renewcommand\theenumiv{\@arabic\c@enumiv}}%
+    \sloppy\clubpenalty4000\widowpenalty4000\interlinepenalty500%
+    \sfcode`\.=1000\relax}
+\makeatother
+
+\linespread{0.976}\selectfont
+\begin{document}
+
+\title{ResiSpec-CIM: Co-Designing SRAM Compute-in-Memory and 3D Near-Memory Processing for Speculative Inference of Hybrid Linear-Attention and Fine-Grained MoE LLMs}
+
+\author{%
+\ifanonymous
+  \IEEEauthorblockN{Anonymous Authors}
+  \IEEEauthorblockA{Paper under Double-Blind Review}
+\else
+  \IEEEauthorblockN{\AuthorNames}
+  \IEEEauthorblockA{\AuthorAffils}
+\fi
+}
+
+\maketitle
+
+\begin{abstract}
+Recent open-weight large language models (LLMs) such as \texttt{Qwen3.6-35B-A3B} combine hybrid linear attention (Gated Delta Network, GDN) with ultra-fine-grained sparse Mixture-of-Experts (MoE, 40 layers $\times$ 256 routed experts, Top-8 active) and parallel block-diffusion draft networks (\texttt{DFlash-6L} and \texttt{DFlash2-5L}). Deploying speculative decoding for these models on power- and area-constrained edge accelerators combining Tier-0 SRAM Compute-in-Memory (SRAM-CIM) and Tier-1 3D hybrid-bonded DRAM Near-Memory Processing (3D-HB DRAM-NMP) poses a coupled optimization problem: jointly minimizing parallel draft latency, multi-bank MoE verification stalls, and exposed GDN partial-acceptance state commit stalls while maximizing expected accepted tokens under strict die area, average power, and on-chip 6T SRAM budgets.
+
+Grounded in direct \texttt{.safetensors} capacity audits, layout-calibrated memory densities, and live forward-hook measurements, we identify three physical bottlenecks. (1) Under \texttt{CIM-Tuner (evacim)} \texttt{SCR=32} calibration at 28\,nm (\texttt{3.9349\,mm$^2$/MiB}, versus \texttt{21.8453\,mm$^2$/MiB} unclustered), aligned \texttt{MXFP4} block-diffusion draft bodies reach \texttt{195.5576\,MiB} (\texttt{DFlash-6L}) and \texttt{135.7890\,MiB} (\texttt{DFlash2-5L}), exceeding on-die capacity while off-chip weight streaming saturates at the aggregate \texttt{204.8\,GB/s} CIM bitline write ceiling (\texttt{4\,$\times$\,1024-bit @ 400\,MHz}). (2) Across 256-expert layers, Top-25\% popular experts capture only \texttt{53.6\%} (\texttt{Qwen3.6}) and \texttt{49.4\%} (\texttt{Qwen3-30B}) of activations, causing severe 16-bank NMP serialization under wide static verification windows. (3) Upon partial prefix acceptance ($1 \le k_{\mathrm{acc}} < W_{\mathrm{ver}}$), 30-layer 2D GDN recurrent states (\texttt{15.00\,MiB} in FP8) cannot roll back via $O(1)$ pointer truncation, incurring \texttt{98.304\,$\mu$s} (\texttt{1,026.77\,$\mu$J}) for off-chip DRAM reload or \texttt{4.4168} sequential full-table passes (\texttt{135.70\,$\mu$s} exposed stall) on-chip.
+
+We present \textbf{ResiSpec-CIM}, a hardware-algorithm co-designed architecture built around three technical contributions. (1) \emph{Heterogeneous in-place draft execution and two-level anti-conflict MoE scheduling} pins high-reuse entry projections (\texttt{fc.weight}) in an \texttt{18\,MiB} CIM pool while executing unpinned draft bodies (\texttt{177.56 / 117.79\,MiB}) in place across 16-channel 3D-HB NMP with zero off-chip CIM write traffic, paired with calibration-isolated co-activation graph coloring, a \texttt{1.0\,MiB W4A8} 4-layer routing probe (\texttt{<1.1\,pp} Top-8 recall loss), Power-of-Two (\texttt{Po2-25\%}) shadow placement, 2-way Normal-Ch DDR spill (\texttt{-20.6\%} to \texttt{-22.2\%} peak bank depth), and a 3-cycle (\texttt{12.0\,ns @ 250\,MHz}) router-aware width controller (\texttt{ra\_\allowbreak prism\_\allowbreak v5\_ctrl}). (2) \emph{A closed-loop 64-slice, 1,024-lane Rank-$k$ GDN state transaction engine} houses \texttt{15.00\,MiB} state, a \texttt{2.8711\,MiB} Delta-Log FIFO, and a \texttt{6.1289\,MiB} (\texttt{627\,tok}) or \texttt{9.4102\,MiB} MXFP6 (\texttt{963\,tok}) hybrid KV window in \texttt{24\,MiB Banked-1R1W} (\texttt{1,024\,GB/s}) 6T SRAM, compressing partial commits into $\lceil k_{\mathrm{acc}}/8 \rceil$ passes overlapped asynchronously behind subsequent drafting (\texttt{0.697\,$\mu$s} mean exposed stall, a \texttt{40.0$\times$} reduction over periodic synchronous \texttt{DeltaLog}), validated via live 30-layer \texttt{Qwen3.6-35B} state injection (\texttt{max$|S|=20.34$}). (3) \emph{Iso-area \texttt{All-NMP} versus \texttt{fc-CIM} design-space quantification and four-tier physical signoff}: under strict 100\% routing- and token-lossless execution with full static leakage and \texttt{300\,mW} DRAM standby power, our \texttt{28nm-18MiB-CIM} design (\texttt{197.78\,mm$^2$}) achieves \texttt{1,340.17\,tok/s} and \texttt{12.193\,mJ/tok} (\texttt{82.01\,tok/J}, \texttt{16.34\,W}) on \texttt{Qwen3.6-35B-A3B} (\texttt{1.2747$\times$} over \texttt{AR-Fair-\allowbreak SameHW} and \texttt{1.0972$\times$} over \texttt{Static-W*3}), and \texttt{1,025.81\,tok/s} (\texttt{72.54\,tok/J}, \texttt{183.63\,mm$^2$}) on \texttt{Qwen3-30B-A3B} (\texttt{1.8440$\times$} over \texttt{AR-Fair-\allowbreak SameHW}). Iso-area exploration further shows that \texttt{0\,MiB CIM} \texttt{All-NMP} cuts logic die area by \texttt{41.9\%{\normalfont--}45.1\%} at \texttt{0.2\%{\normalfont--}0.8\%} throughput cost (\texttt{1.71$\times${\normalfont--}1.81$\times$} area efficiency), while reinvesting saved silicon into KV SRAM or 20--24 NMP channels outperforms \texttt{18\,MiB fc-CIM} by \texttt{1.01$\times${\normalfont--}1.37$\times$}. The synthesizable \texttt{204-pin} single-clock RTL completes zero-mismatch \texttt{Icarus/\allowbreak Verilator} simulation, live CPU BF16 hardware-in-the-loop verification (\texttt{96/96 = 100.0\%} parity), multi-PDK OpenROAD STA, \texttt{0}-DRC \texttt{NanGate45} GDSII layout, and \texttt{ECP5-85K} FPGA bitstream signoff. Artifacts are available at \RepoLink.
+\end{abstract}
+
+\begin{IEEEkeywords}
+SRAM compute-in-memory (SRAM-CIM), 3D near-memory processing (3D-HB NMP), hybrid linear attention (GDN), fine-grained sparse MoE, block-diffusion speculative decoding, iso-area design space exploration.
+\end{IEEEkeywords}
+
+% ==========================================================================
+% SECTION I: INTRODUCTION AND MOTIVATION
+% ==========================================================================
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+\noindent\textbf{Physical Modeling and Verification Boundary Disclosure.} ResiSpec-CIM is evaluated using a unified cycle-accurate hardware-algorithm simulator paired with a synthesizable \texttt{204-pin} single-clock digital control and state-transaction top-level RTL (\texttt{rtl/resispec\_\allowbreak soc\_\allowbreak top\_v5.v}, integrating \texttt{w4a8\_\allowbreak probe\_\allowbreak top8\_v5}, \texttt{nmp\_\allowbreak po2\_\allowbreak spill\_\allowbreak arbiter\_v5}, \texttt{ra\_\allowbreak prism\_\allowbreak v5\_ctrl}, and \texttt{gdn\_\allowbreak rankk\_\allowbreak commit\_v5}). Die area and static leakage follow \texttt{CIM-Tuner (evacim)} \texttt{28\,nm SCR=32} calibration (\texttt{3.9349\,mm$^2$/MiB} CIM, \texttt{2.6899\,mm$^2$/MiB} 6T SRAM, \texttt{1.12$\times$} \texttt{Banked-1R1W} factor, OpenSTA-calibrated \texttt{4.5536\,mm$^2$} 64-slice GDN engine, \texttt{+15\%} global routing overhead, \texttt{250/400/500\,MHz} three-domain timing, and \texttt{300\,mW} 3D-HB DRAM standby power). Four explicit verification boundaries govern this study: (1) Sections~\ref{sec:intro}--\ref{subsec:sensitivity} and \ref{subsec:signoff} evaluate the 100\% routing- and token-lossless datapath (\texttt{tiebreak\_eps = 0.0}). (2) Section~\ref{subsec:quarantined}, Fig.~\ref{fig:quarantined}, and Table~\ref{tab:quarantined} quarantine the optional approximate extension (\texttt{BankTieBreak}) with live BF16 forward-hook audits. (3) The digital RTL completes zero-mismatch \texttt{Icarus 13.0} and \texttt{Verilator 5.054} co-simulation, CPU-only BF16 \texttt{Qwen3.6-35B-A3B + DFlash-6L + Verilator} closed-loop hardware-in-the-loop (HIL) testing (\texttt{96/96 = 100.0\%} parity), \texttt{130\,nm/45\,nm/7\,nm} OpenROAD STA and VCD power signoff, \texttt{0}-DRC \texttt{NanGate45} GDSII layout, and \texttt{ECP5-85K} FPGA bitstream generation. (4) The \texttt{28\,nm/7\,nm} mixed-signal CIM macros, 3D hybrid-bonded DRAM-NMP links, and full-system throughput/power are parameter-calibrated model projections (no fabricated ASIC silicon exists), reported in a separate tier from Verilator cycle replay and CPU+RTL HIL wall-clock measurements.
+
+\subsection{Unified Constrained Optimization Problem}
+\label{subsec:problem_formulation}
+
+Open-weight LLMs are evolving along two intersecting microarchitectural axes. Along the sequence axis, backbones combine linear recurrent attention and Grouped-Query Attention (GQA) in a 3:1 hybrid ratio (such as \texttt{Qwen3.6-35B-A3B} with 30 Gated Delta Network, GDN, layers and 10 full-attention layers) to bound long-context KV-cache growth~\cite{ref17_yang2025gdn,ref18_yang2024gla,ref19_gu2024mamba,ref36_qwen2025qwen3}. Along the feed-forward axis, sparse Mixture-of-Experts (MoE) layers scale to 128--256 routed experts per layer with Top-8 activation (\texttt{1.50{\normalfont--}2.25\,MiB} per \texttt{W4} expert)~\cite{ref36_qwen2025qwen3,ref37_deepseek2024v3,ref38_fedus2022switch,ref39_lepikhin2021gshard,ref40_rajbhandari2022deepspeedmoe}, paired with parallel block-diffusion draft networks (\texttt{DFlash-6L} and \texttt{DFlash2-5L}) that emit multi-token blocks in one forward pass~\cite{ref20_chen2026dflash,ref21_arriola2025blockdiff,ref22_leviathan2023specdec,ref23_chen2023specsamp,ref24_stern2018blockwise,ref25_cai2024medusa,ref26_li2024eagle,ref27_li2024eagle2,ref28_li2025eagle3,ref29_fu2024lookahead}.
+
+Deploying block-speculative decoding for hybrid GDN-MoE models on power- and area-constrained edge heterogeneous chips (a Tier-0 logic die over Tier-1 3D hybrid-bonded DRAM-NMP~\cite{ref08_li2024specpim,ref09_li2025h2llm,ref10_zhao2025toksim,ref11_huang2025hdmoe,ref12_huang2026hdamoe}) defines a constrained co-optimization problem. For candidate verification width $W \in \mathcal{W}$, dynamic width policy $\pi$, cross-tier placement $\mathcal{P}$, and hardware configuration $\mathcal{H}$, single-round physical latency decomposes into:
+\begin{equation}
+T(W) = T_{\mathrm{draft}}(W) + T_{\mathrm{verify}}(W) + T_{\mathrm{exposed}}(W),
+\label{eq:round_latency}
+\end{equation}
+where $T_{\mathrm{draft}}(W)$ is parallel candidate and draft-logit generation latency, $T_{\mathrm{verify}}(W)$ is single-pass target verification latency over $W$ tokens (dense projections, GQA/GDN stepping, and cold/hot MoE scheduling), and $T_{\mathrm{exposed}}(W)$ is the unhidden linear-state rollback or commit stall after verification. Optimal throughput under silicon and package limits solves:
+\begin{equation}
+\begin{aligned}
+\max_{\pi,\,\mathcal{P},\,\mathcal{H}} \quad & \frac{\mathbb{E}[A(\pi)]}{\mathbb{E}[T(\pi,\mathcal{P},\mathcal{H})]} \\
+\text{s.t.} \quad & \mathrm{Area}(\mathcal{H}) \le A_{\max},\;\; P_{\mathrm{avg}}(\pi,\mathcal{P},\mathcal{H}) \le P_{\max}, \\
+& M_{\mathrm{sram}}(\mathcal{P}) \le M_{\max},
+\end{aligned}
+\label{eq:constrained_opt}
+\end{equation}
+where $A(\pi)$ is the accepted token count per round. Equations~\eqref{eq:round_latency}--\eqref{eq:constrained_opt} anchor every mechanism in this work.
+
+\subsection{Empirical Decomposition of Three Coupled Edge Bottlenecks}
+\label{subsec:bottlenecks}
+
+\noindent\textbf{(1) Large External Draft Footprints and the \texttt{204.8\,GB/s} CIM Bitline Write Ceiling (constraining $T_{\mathrm{draft}}(W)$ and $\mathrm{Area}(\mathcal{H})$):} Unlike idealized \texttt{0.92\,mm$^2$/MiB} array estimates, re-calibrating peripheral circuits via \texttt{CIM-Tuner (evacim)}~\cite{ref04_chen2026cimtuner} against \texttt{28\,nm ISSCC'26 MXFP-CIM} silicon~\cite{ref01_tu2023fpcim,ref02_park2024tpdcim,ref03_wang2026mxfpcim} yields \texttt{21.8453\,mm$^2$/MiB} unclustered and \texttt{3.9349\,mm$^2$/MiB} at \texttt{SCR=32} (\texttt{2.6899\,mm$^2$/MiB} for 28\,nm 6T SRAM, plus \texttt{+15\%} routing). Direct \texttt{.safetensors} header audits show that 64B-aligned \texttt{MXFP4} draft bodies occupy \texttt{195.5576\,MiB} (\texttt{Qwen3.6-DFlash-6L}) and \texttt{135.7890\,MiB} (\texttt{DFlash2-5L}, excluding its \texttt{60.6250\,MiB} selector codebook), leaving \texttt{177.56\,MiB} and \texttt{117.79\,MiB} of unpinned draft bodies outside an \texttt{18\,MiB} CIM pool. Within a \texttt{331\,mm$^2$} reticle cap, 28\,nm \texttt{SCR=32} fits at most \texttt{49.41\,MiB} of CIM. Streaming unpinned draft layers into CIM yields only \texttt{617.86\,tok/s} over a \texttt{64\,GB/s} bus (\texttt{12.5\,MiB} pool), slower than \texttt{AR-Base} (\texttt{857.63\,tok/s}). Even at \texttt{256{\normalfont--}512\,GB/s} with double-buffering, throughput locks at \texttt{1,145.07\,tok/s} due to the \texttt{204.8\,GB/s} aggregate CIM bitline write ceiling (\texttt{4\,$\times$\,1024-bit @ 400\,MHz}).
+
+\noindent\textbf{(2) High-Entropy Fine-Grained Routing and Multi-Bank Serialization (dominating $T_{\mathrm{verify}}(W)$):} Across 40-layer $\times$ 256-expert CPU traces, Top-25\% popular experts cover only \texttt{53.6\%} (\texttt{Qwen3.6}) and \texttt{49.4\%} (\texttt{Qwen3-30B}) of expert requests. When autoregressive decoding receives identical on-die memory (\texttt{AR-Fair-SameHW}, \texttt{1,051.34\,tok/s}), a wide static window (\texttt{Static-W16}) triggers heavy 16-channel NMP bank collisions on open-ended dialogue (mean max bank depth \texttt{5.21}), dropping throughput to \texttt{757.53\,tok/s}. Maximizing $\mathbb{E}[A]/\mathbb{E}[T]$ requires adapting $W$ jointly to acceptance probability and spatial bank-conflict cost~\cite{ref30_wang2026prism,ref31_agrawal2024adaedl,ref32_pan2026evict,ref33_cheng2026dspark,ref34_wang2026hybridspec,ref35_zheng2026dforktree,ref52_dinkelbach1967fractional}.
+
+\noindent\textbf{(3) 30-Layer GDN Partial-Acceptance Rollback and Long-Context Numerical Stability (governing $T_{\mathrm{exposed}}(W)$ and $M_{\mathrm{sram}}(\mathcal{P})$):} Unlike $O(1)$ KV pointer rewind in full attention~\cite{ref42_kwon2023pagedattention}, GDN updates recurrent matrices $\mathbf{S}_l \in \mathbb{R}^{H_v \times d_k \times d_v}$~\cite{ref17_yang2025gdn}. Dual buffers only handle all-or-nothing commits. Under partial acceptance ($1 \le k_{\mathrm{acc}} < W_{\mathrm{ver}}$), reloading \texttt{15.00\,MiB} FP8 state from DRAM exposes \texttt{98.304\,$\mu$s} (\texttt{1,026.77\,$\mu$J}), while sequential replay inside \texttt{24\,MiB} on-chip SRAM averages \texttt{4.4168} full-table RMW passes (\texttt{135.70\,$\mu$s} exposed stall). Live 30-layer \texttt{Qwen3.6-35B} states also exhibit heavy tails (\texttt{max$|S|=20.33709$}, \texttt{rms = 0.02635}), causing severe clipping drift under unscaled fixed-point formats.
+
+\subsection{Core Insights, Three Technical Contributions, and Artifact}
+\label{subsec:contributions}
+
+\noindent\textbf{(1) Spatial Co-Design: Two-Level Anti-Conflict Scheduling and Hardware Width Controller (Sections~\ref{sec:moe}--\ref{sec:raprism}).} Calibration-isolated DSATUR co-activation coloring~\cite{ref50_brelaz1979dsatur} and a zero-LUT \texttt{[16*b +: cap]} bit-slice router ($E \in \{8, 64, 128, 256\}$) operate alongside a \texttt{1.0\,MiB W4A8} 4-layer probe, \texttt{Po2-25\%} dual-home shadows~\cite{ref49_mitzenmacher2001po2}, and 2-way Normal-Ch DDR spill to cut peak NMP bank depth by \texttt{20.6\%{\normalfont--}22.2\%}. An on-die 3-stage multiplier-free controller (\texttt{ra\_prism\_v5\_ctrl}, \texttt{12.0\,ns @ 250\,MHz}, \texttt{0.1294\,mm$^2$}) solves Dinkelbach width selection losslessly. Its \texttt{24-bit uQ8.16} dual-price accumulator (Section~\ref{subsec:raprism_pipeline}) is scoped as a microarchitectural implementation detail that eliminates sub-LSB right-shift truncation deadzones.
+
+\noindent\textbf{(2) Temporal Co-Design: Closed-Loop \texttt{1,024-Lane} Rank-$k$ GDN Transaction Engine (Section~\ref{sec:gdn}).} Co-locating \texttt{15.00\,MiB} state, \texttt{2.8711\,MiB} Delta-Log FIFO, and \texttt{6.1289\,MiB} hybrid KV inside \texttt{24\,MiB Banked-1R1W} (\texttt{1,024\,GB/s}) SRAM, 64 slices (\texttt{1,024} lanes, \texttt{9,216} \texttt{8$\times$8} multipliers) fuse partial commits into $\lceil k_{\mathrm{acc}}/8 \rceil$ passes hidden asynchronously behind the next NMP draft round. Mean exposed stall drops \texttt{40.0$\times$} versus periodic synchronous \texttt{DeltaLog}~\cite{ref59_lin2026deltalog} to \texttt{0.697\,$\mu$s} (\texttt{P50 = P95 = 0.0\,$\mu$s}), while live 30-layer \texttt{Qwen3.6-35B} injection confirms \texttt{100.0\%} 40-layer Top-1 match and \texttt{1.8$\times${\normalfont--}4.3$\times$} lower \texttt{1K..32K} drift under Block-32 \texttt{E8M0} scaling.
+
+\noindent\textbf{(3) Placement and Iso-Area Design-Space Exploration with Four-Tier Physical Signoff (Sections~\ref{sec:arch} and \ref{sec:eval}).} Our \texttt{18\,MiB fc-CIM + 16-ch NMP-Draft} hierarchy eliminates dynamic CIM weight writes, achieving \texttt{1,340.17\,tok/s} (\texttt{82.01\,tok/J}) on \texttt{Qwen3.6} and \texttt{1,025.81\,tok/s} (\texttt{72.54\,tok/J}) on \texttt{Qwen3-30B}. Objective iso-area comparisons against \texttt{0\,MiB All-NMP}, expanded KV SRAM, and 20--24 NMP channels establish exact silicon allocation crossovers, backed by \texttt{204-pin} single-clock RTL simulation, live CPU BF16 HIL (\texttt{96/96 = 100.0\%}), multi-PDK OpenROAD STA, \texttt{0}-DRC \texttt{NanGate45} GDSII, and \texttt{ECP5-85K} FPGA bitstream signoff. Full RTL and simulation artifacts are released at \RepoLink.
+
+% ==========================================================================
+% SECTION II: BACKGROUND, SAFETENSORS AUDIT, AND PHYSICAL CONTRACT
+% ==========================================================================
+\section{Background, Safetensors Capacity Audit, and Physical Modeling Contract}
+\label{sec:background}
+
+\subsection{Target MoE Backbones and Verified \texttt{.safetensors} Audit}
+\label{subsec:safetensors_audit}
+
+\begin{table*}[!t]
+\centering
+\caption{Target MoE Model Microarchitectural Specifications, Verified \texttt{.safetensors} Draft Weight Ledgers, and Physical Memory Allocations (Model Projections)}
+\label{tab:models_safetensors}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Architectural Dimension / Physical Metric} & \textbf{\texttt{Qwen3.6-35B-A3B} (\texttt{DFlash-6L})} & \textbf{\texttt{Qwen3-30B-A3B} (\texttt{DFlash2-5L})} & \textbf{\texttt{Mixtral-8x7B} / \texttt{Fine-64E} (Granularity Controls)} \\
+\midrule
+Decoder Layers / Attention Hybridization & \texttt{40L} (\texttt{30} GDN + \texttt{10} Full-Attn) & \texttt{48L} (\texttt{0} GDN + \texttt{48} Full-Attn) & \texttt{32L} / \texttt{28L} (Pure Full-Attn Controls) \\
+Routed Experts / Single \texttt{W4} Expert Size & \texttt{256E Top-8} (\texttt{1.50\,MiB/E}) & \texttt{128E Top-8} (\texttt{2.25\,MiB/E}) & \texttt{8E Top-2} (\texttt{84.0\,MiB}) / \texttt{64E} (\texttt{2.25\,MiB}) \\
+Aligned \texttt{MXFP4} Draft Body (64B-aligned) & \texttt{195.5576\,MiB} (\texttt{17.01 + 6$\times$29.76}) & \texttt{135.7890\,MiB} (\texttt{10.63 + 5$\times$25.03}) & Zero-LUT bit-slice router compatible ($E \le 256$) \\
+\texttt{Raw-W4} / \texttt{INT4-g128} / Extra Selector Codebook & \texttt{184.06} / \texttt{189.81\,MiB} / \texttt{0} & \texttt{127.80} / \texttt{131.80} / \texttt{+60.63\,MiB} & Cross-granularity crossover (Sec.~\ref{subsec:moe_crossover}) \\
+\texttt{28nm-18MiB-CIM} Pool Allocation & \texttt{17.01\,MiB fc} + \texttt{0.99\,MiB} L0 slice & \texttt{10.63\,MiB fc} + \texttt{7.37\,MiB} L0 slice & Analytical NMP vs.\ reload crossover ($W=1..16$) \\
+\texttt{24\,MiB} On-Chip State / KV Partitioning & FP8 \texttt{15.0} + Log \texttt{2.87} + KV \texttt{6.13} (\texttt{627\,tok}) & Full \texttt{24.00\,MiB} to KV (\textbf{\texttt{512\,tok}} exact) & \texttt{0} GDN state (\texttt{100\%} Hybrid KV pool) \\
+\texttt{28\,nm SCR=32} Reference Logic Die Area & \textbf{\texttt{197.78\,mm$^2$}} (\texttt{193.25\,mm$^2$} w/o probe) & \textbf{\texttt{183.63\,mm$^2$}} (no \texttt{4.55\,mm$^2$} GDN engine) & \texttt{N/A} (iso-area scaling in Table~\ref{tab:iso_area}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Table~\ref{tab:models_safetensors} summarizes our evaluated backbones and physical memory partitions. \textbf{\texttt{Qwen3.6-35B-A3B} (\texttt{40L$\times$256E Top-8})} interleaves 30 GDN layers (\texttt{32} V-heads $\times$ \texttt{128$\times$128} matrix state) with 10 GQA full-attention layers (\texttt{2} KV-heads, $d=256$) in a 3:1 ratio, totaling \texttt{10,240} routed experts at \texttt{1.50\,MiB} per \texttt{W4A8} expert~\cite{ref17_yang2025gdn,ref36_qwen2025qwen3}. \textbf{\texttt{Qwen3-30B-A3B} (\texttt{48L$\times$128E Top-8})} uses 48 pure GQA full-attention layers (\texttt{4} KV-heads, $d=128$, \texttt{0} GDN layers) with \texttt{6,144} experts (\texttt{2.25\,MiB} each)~\cite{ref36_qwen2025qwen3}. With zero GDN state, its entire \texttt{24.00\,MiB} SRAM buffers FP8 KV cache, holding exactly \textbf{\texttt{512} tokens} ($48 \times 2 \times 4 \times 128 \times 1\,\mathrm{B} = 49,152\,\mathrm{B/tok} = 0.046875\,\mathrm{MiB/tok}$). Section~\ref{subsec:moe_crossover} also analyzes \texttt{Fine-64E} and \texttt{Mixtral-8x7B} (\texttt{8E Top-2}, \texttt{84.0\,MiB/E})~\cite{ref41_jiang2024mixtral}.
+
+Parsing \texttt{.safetensors} headers with 64-byte row alignment, \texttt{MXFP4} block formatting (1-byte \texttt{E8M0} shared exponent per 32 weights), and BF16 \texttt{RMSNorm} vectors establishes exact physical footprints. \textbf{\texttt{Qwen3.6-DFlash (6L)}} (\texttt{385,906,176} parameters) occupies \texttt{184.0576\,MiB} in \texttt{Raw-W4}, \texttt{189.8076\,MiB} in \texttt{INT4-g128}, and \textbf{\texttt{195.5576\,MiB}} in aligned \texttt{MXFP4} (\textbf{\texttt{17.0078\,MiB}} for \texttt{fc + norm} plus \textbf{\texttt{29.7583\,MiB}} per each of 6 decoder layers), while the shared \texttt{lm\_head} (\texttt{[248320, 2048]}) adds \textbf{\texttt{257.6562\,MiB}} striped across Tier-1 NMP. \textbf{\texttt{DFlash2 (5L)}} (\texttt{395,158,784} parameters) contains a \texttt{60.6250\,MiB} \texttt{W4} \texttt{candidate\_selector} lookup codebook (\texttt{127.14M} parameters) plus a \textbf{\texttt{135.7890\,MiB}} \texttt{MXFP4} 5-layer compute body (\texttt{fc = 10.6250\,MiB} and \textbf{\texttt{25.0328\,MiB}} per layer). Both \texttt{135.8{\normalfont--}195.6\,MiB} draft bodies exceed feasible 28\,nm on-die CIM capacity.
+
+\subsection{Memory Density Calibration, Three-Clock Contract, and Static Power}
+\label{subsec:physical_contract}
+
+\begin{table*}[!t]
+\centering
+\caption{CMOS Memory Density Calibration Profiles and Comparison of Five Decoding Schemes on the Unified \texttt{28nm-18MiB-CIM} Substrate (Model Projections)}
+\label{tab:density_paradigms}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Density Profile / Draft Decoding Scheme} & \textbf{CIM / 6T Density (\texttt{mm$^2$/MiB})} & \textbf{\texttt{320 / 18\,MiB} Area (\texttt{mm$^2$})} & \textbf{\texttt{331\,mm$^2$} Pool Cap (\texttt{MiB})} & \textbf{Q36 Throughput (\texttt{tok/s})} & \textbf{Energy (\texttt{mJ/tok})} & \textbf{Efficiency (\texttt{tok/J})} & \textbf{Avg.\ Power (\texttt{W})} \\
+\midrule
+\texttt{ISSCC26\_RawTile\_28nm} (Unclustered) & \texttt{21.8453} / \texttt{1.5200} & \texttt{8,138.58} / \texttt{551.71} & \texttt{9.42\,MiB} & \texttt{1,335.49} (\texttt{8M}) & \texttt{12.239} (\texttt{8M}) & \texttt{81.71} (\texttt{8M}) & \texttt{16.35\,W} (\texttt{8M}) \\
+\textbf{\texttt{EvaCIM\_SCR32\_28nm} (Reference Base)} & \textbf{\texttt{3.9349} / \texttt{2.6899}} & \texttt{1,564.37} / \textbf{\texttt{197.78}} & \textbf{\texttt{49.41\,MiB}} & \textbf{\texttt{1,340.17}} & \textbf{\texttt{12.193}} & \textbf{\texttt{82.01}} & \textbf{\texttt{16.34\,W}} \\
+\texttt{EvaCIM\_SCR64\_28nm} (\texttt{SCR=64} Sharing) & \texttt{3.3124} / \texttt{1.5200} & \texttt{1,297.16} / \texttt{146.76} & \texttt{67.69\,MiB} & \texttt{1,357.06} (\texttt{64M}) & \texttt{12.034} (\texttt{64M}) & \texttt{83.10} (\texttt{64M}) & \texttt{16.33\,W} (\texttt{64M}) \\
+\texttt{CoPackaged\_7nm\_Tier0} (\texttt{7\,nm} Scale-Up) & \texttt{1.4200} / \texttt{0.4200} & \textbf{\texttt{548.64}} / \texttt{55.48} & \texttt{187.59\,MiB} & \textbf{\texttt{1,468.03}} & \textbf{\texttt{11.159}} & \textbf{\texttt{89.61}} & \textbf{\texttt{16.38\,W}} \\
+\midrule
+Scheme Control: \texttt{AR (Base)} / \texttt{AR-Fair-SameHW} & \texttt{0.00} / \texttt{18.00} Hot Pool & \texttt{23.41} / \texttt{179.11} & Same-substrate AR baseline & \texttt{857.63} / \texttt{1,051.34} & \texttt{23.022} / \texttt{22.677} & \texttt{43.44} / \texttt{44.10} & \texttt{19.74} / \texttt{23.84\,W} \\
+Scheme Control: \texttt{MTP-3-W4} / \texttt{MTP-7-W8} & \texttt{fc+1L} (\texttt{26.58 / 53.16}) & \texttt{193.25} (\texttt{18M} pool) & Serial multi-step draft & \texttt{957.70} / \texttt{624.71} & \texttt{21.311} / \texttt{35.013} & \texttt{46.93} / \texttt{28.56} & \texttt{20.41} / \texttt{21.87\,W} \\
+Scheme Control: \textbf{\texttt{DFlash-6L} / \texttt{DFlash2-5L}} & \texttt{195.56} / \texttt{135.79\,MiB} & \textbf{\texttt{197.78}} / \textbf{\texttt{183.63}} & Same \texttt{18\,MiB} CIM pool & \textbf{\texttt{1,340.17}} / \textbf{\texttt{1,025.81}} & \textbf{\texttt{12.193}} / \textbf{\texttt{13.786}} & \textbf{\texttt{82.01}} / \textbf{\texttt{72.54}} & \texttt{16.34} / \texttt{14.14\,W} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\texttt{physical\_\allowbreak draft\_\allowbreak hierarchy.py} enforces three CMOS contracts (Table~\ref{tab:density_paradigms}). \textbf{Memory Density:} Scaling a standalone \texttt{28\,nm ISSCC'26} macro (\texttt{54\,Kibit / 0.144\,mm$^2$})~\cite{ref03_wang2026mxfpcim} gives \textbf{\texttt{21.8453\,mm$^2$/MiB}}, whereas \texttt{CIM-Tuner (evacim)}~\cite{ref04_chen2026cimtuner} sub-array clustering at \textbf{\texttt{SCR=32}} (shared decoders, ADCs, write drivers) calibrates to \textbf{\texttt{3.9349\,mm$^2$/MiB}} (\texttt{3.3124\,mm$^2$/MiB} at \texttt{SCR=64}). Standard 28\,nm 6T SRAM is \textbf{\texttt{2.6899\,mm$^2$/MiB}} (\texttt{1.12$\times$} for \texttt{Banked-1R1W} = \texttt{3.0127\,mm$^2$/MiB}, dense 1RW IP reference \texttt{1.52\,mm$^2$/MiB}), with \textbf{\texttt{+15\%}} global routing overhead added atop total component area~\cite{ref04_chen2026cimtuner}. A \texttt{331\,mm$^2$} reticle fits \texttt{9.42\,MiB} (\texttt{ISSCC26} raw), \texttt{49.41\,MiB} (\texttt{EvaCIM\_SCR32\_28nm}), or \texttt{187.59\,MiB} (\texttt{7\,nm FinFET}, \texttt{1.42}/\texttt{0.42\,mm$^2$/MiB}). \textbf{Three Clock Domains:} Per OpenROAD STA (Section~\ref{subsec:signoff}), \texttt{ra\_prism\_v5\_ctrl} runs at \textbf{$f_{\mathrm{ctrl}} = 250\,\mathrm{MHz}$} in 28\,nm (3 cycles = \textbf{\texttt{12.0\,ns}}, \texttt{500\,MHz}/\texttt{6.0\,ns} in 7\,nm), on-die CIM runs at \textbf{$f_{\mathrm{cim}} = 400\,\mathrm{MHz}$} capped by the \textbf{\texttt{204.8\,GB/s}} write ceiling (\texttt{4\,$\times$\,1024-bit}, \texttt{0.27\,pJ/bit}), and 64-slice Rank-$k$ GDN plus 16-channel 3D-HB NMP run at \textbf{$f_{\mathrm{nmp\_gdn}} = 500\,\mathrm{MHz}$} (\texttt{256\,GB/s} NMP read). \textbf{Static Power:} Logic leakage (\texttt{0.22\,mW/MiB} CIM + \texttt{0.35\,mW/MiB} 6T + \texttt{15\,mW} base logic) and \textbf{\texttt{300\,mW} 3D-HB DRAM standby power} integrate over every round's duration, preserving $P_{\mathrm{avg}} = T_{\mathrm{tok/s}} \cdot E_{\mathrm{tot}} / 1000$. In Table~\ref{tab:density_paradigms} (bottom), serial multi-step \texttt{MTP-7-W8} drops to \texttt{624.71\,tok/s} (\texttt{40.6\%} below \texttt{AR-Fair-SameHW}) due to 7 sequential steps and repeated \texttt{257.66\,MiB lm\_head} reads~\cite{ref25_cai2024medusa}, whereas single-pass \texttt{DFlash-6L}/\texttt{DFlash2-5L}~\cite{ref20_chen2026dflash} reach \texttt{1,340.17} and \texttt{1,025.81\,tok/s}.
+
+% ==========================================================================
+% SECTION III: RESISPEC-CIM SYSTEM ARCHITECTURE
+% ==========================================================================
+\section{ResiSpec-CIM System Architecture and Iso-Area Design-Space Positioning}
+\label{sec:arch}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.58\textwidth]{figures/fig1_v50_unified_architecture.pdf}
+\caption{ResiSpec-CIM 28\,nm heterogeneous Tier-0 SRAM-CIM and Tier-1 3D-HB DRAM-NMP system architecture, three-clock-domain partitioning (\texttt{250/400/500\,MHz}), and \texttt{24\,MiB Banked-1R1W} state/KV memory organization.}
+\label{fig:arch_overview}
+\end{figure*}
+
+Fig.~\ref{fig:arch_overview} shows ResiSpec-CIM vertically coupling a Tier-0 logic/CIM die to a Tier-1 3D-stacked DRAM-NMP die via hybrid bonding (\texttt{16} NMP channels at \texttt{256\,GB/s} + \texttt{4} standard DDR channels at \texttt{64\,GB/s})~\cite{ref08_li2024specpim,ref09_li2025h2llm,ref10_zhao2025toksim,ref46_heo2024neupims,ref47_park2024attacc}.
+
+\subsection{\texorpdfstring{\texttt{18\,MiB fc-CIM + 16-ch NMP-Draft} Execution}{18 MiB fc-CIM + 16-ch NMP-Draft Execution}}
+\label{subsec:fc_cim_nmp_draft}
+
+Streaming \texttt{135.79{\normalfont--}195.56\,MiB} draft weights into a \texttt{32\,MiB} double-buffered CIM pool (\texttt{28nm-32MiB-DB256}) incurs \texttt{2,665.71\,ms} of cumulative write stalls. In \texttt{28nm-18MiB-CIM}, ResiSpec-CIM matches weight placement to reuse and write asymmetry. \textbf{On-Die Entry Pinning (\texttt{fc-CIM}):} Tier-0's \texttt{18.0\,MiB SCR=32} CIM pins the multi-layer hidden-state fusion matrix \texttt{fc.weight} (\texttt{17.0078\,MiB} + \texttt{0.99\,MiB} L0 slice on \texttt{Qwen3.6}, or \texttt{10.6250\,MiB} + \texttt{7.375\,MiB} L0 slice on \texttt{Qwen3-30B}), while an adjacent \texttt{1.0\,MiB} CIM macro holds the 4-layer \texttt{W4A8} routing probe, eliminating multi-layer feature-fusion I/O round-trips every round. \textbf{In-Place Near-Memory Draft (\texttt{NMP-Draft}):} The remaining \texttt{177.56\,MiB} (\texttt{DFlash-6L}) or \texttt{117.79\,MiB} (\texttt{DFlash2-5L}) decoder layers remain permanently striped across Tier-1's 16 3D-HB DRAM-NMP channels (\texttt{7.4{\normalfont--}11.1\,MiB/ch}) for in-place GEMV/GEMM and parallel \texttt{lm\_head} projection. Dynamic off-chip-to-CIM weight writes drop to zero (\texttt{dram\_\allowbreak weight\_\allowbreak write\_\allowbreak bytes = 0}), bypassing the \texttt{204.8\,GB/s} write ceiling. Section~\ref{subsec:dse_iso_area} also evaluates removing \texttt{fc-CIM} entirely under iso-area \texttt{0\,MiB All-NMP}.
+
+\subsection{Four Reference Engineering Configurations}
+\label{subsec:four_configs}
+
+We evaluate four baseline configurations plus the iso-area \texttt{All-NMP} family (\texttt{Arch\_A}--\texttt{Arch\_F24\_Iso}):
+(1) \textbf{\texttt{28nm-12.5MiB-Stress} (\texttt{172.89\,mm$^2$})}, streaming unpinned draft layers serially over \texttt{64\,GB/s} into a \texttt{12.5\,MiB} CIM pool.
+(2) \textbf{\texttt{28nm-32MiB-DB256} (\texttt{261.13\,mm$^2$})}, pairing \texttt{4.0\,MiB} ping-pong buffers with a \texttt{256\,GB/s} external bus to test the \texttt{204.8\,GB/s} bitline write ceiling.
+(3) \textbf{\texttt{28nm-18MiB-CIM} (\texttt{197.78\,mm$^2$} on \texttt{Qwen3.6} / \texttt{183.63\,mm$^2$} on \texttt{Qwen3-30B})}, comprising \texttt{70.828\,mm$^2$} (\texttt{18\,MiB} CIM) + \texttt{3.935\,mm$^2$} (\texttt{1\,MiB} probe) + \texttt{72.305\,mm$^2$} (\texttt{24\,MiB Banked-1R1W} 6T SRAM) + \texttt{20.230\,mm$^2$} base SoC + \texttt{4.5536\,mm$^2$} OpenSTA 64-slice GDN engine + \texttt{0.1294\,mm$^2$} \texttt{ra\_prism\_v5\_ctrl} + \texttt{25.797\,mm$^2$} (\texttt{15\%} global routing) = \texttt{197.778\,mm$^2$}.
+(4) \textbf{\texttt{7nm-320MiB-Scale} (\texttt{546.29\,mm$^2$})}, a \texttt{500\,MHz} 7\,nm FinFET upper bound pinning all of \texttt{DFlash-6L} plus \texttt{123\,MiB} of hot experts.
+
+\subsection{\texorpdfstring{Tile-Accurate Double-Buffering and \texttt{204.8\,GB/s} Write-Ceiling Model}{Tile-Accurate Double-Buffering and 204.8 GB/s Write-Ceiling Model}}
+\label{subsec:write_ceiling_model}
+
+In our tile-accurate \texttt{StreamingDraftModel}, unpinned draft tiles $B_t$ (with prefetched bytes $B_{\mathrm{pref},t}$ and bus efficiency $\eta_{\mathrm{bus}} = 0.85$) alternate across \texttt{2.0{\normalfont--}4.0\,MiB} ping-pong banks, bounded by external bus rate and the \texttt{204.8\,GB/s} (\texttt{4\,$\times$\,1024-bit @ 400\,MHz}) aggregate CIM bitline write limit:
+\begin{equation}
+L_{\mathrm{load},t} = \max\!\left(\frac{B_t - B_{\mathrm{pref},t}}{\mathrm{BW}_{\mathrm{ext}} \cdot \eta_{\mathrm{bus}}},\; \frac{B_t}{204.8\,\mathrm{GB/s}}\right).
+\label{eq:tile_write_ceiling}
+\end{equation}
+With bank-exclusive scheduling ($t_{\mathrm{load\_start},t} = \max(t_{\mathrm{bus\_free}}, t_{\mathrm{bank\_busy}}[t \mathbin{\&} 1])$, $t_{\mathrm{comp\_start},t} = \max(t_{\mathrm{comp\_free}}, t_{\mathrm{load\_done},t})$), once $\mathrm{BW}_{\mathrm{ext}} > 240.9\,\mathrm{GB/s}$ ($240.9 \times 0.85 \approx 204.8$), streaming runtime locks at \texttt{2,911.34\,ms} (\texttt{1,145.07\,tok/s} at both \texttt{256} and \texttt{512\,GB/s}). Physically, this ceiling arises from internal \texttt{6T/8T MXFP-CIM} write drivers, wordline pulse widths, and column muxes: driving \texttt{4\,$\times$\,1024-bit} bitlines within one \texttt{2.5\,ns} (\texttt{400\,MHz}) cycle requires full bitline precharge, differential write swing (\texttt{0.27\,pJ/bit}), and read-port isolation, whereas widening internal write ports to \texttt{4\,$\times$\,4096-bit} balloons transient write current, column capacitance, and read-disturb risk while serializing unhidden writes onto $T_{\mathrm{draft}}(W)$.
+
+% ==========================================================================
+% SECTION IV: CLOSED-LOOP RANK-K GDN ENGINE AND NUMERICAL FIDELITY
+% ==========================================================================
+\section{\texorpdfstring{Closed-Loop Rank-$k$ GDN State Transaction Engine and Numerical Fidelity}{Closed-Loop Rank-k GDN State Transaction Engine and Numerical Fidelity}}
+\label{sec:gdn}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.59\textwidth]{figures/fig_hw_gdn_rankk_datapath.pdf}
+\caption{Hardware circuit schematic of the closed-loop 64-slice, \texttt{1,024-lane} Rank-$k$ GDN state transaction engine (\texttt{gdn\_rankk\_commit\_v5}, \texttt{9,216} \texttt{8$\times$8} multipliers, \texttt{4.5536\,mm$^2$} OpenSTA, \texttt{0.875\,W} VCD), \texttt{24.00\,MiB} odd/even \texttt{Banked-1R1W} 6T SRAM layout (\texttt{Block-32 E8M0 + E2M3}), and asynchronous draft-overlap commit timeline versus \texttt{Seq-SRAM} and \texttt{DeltaLog}~\cite{ref59_lin2026deltalog}.}
+\label{fig:hw_gdn_datapath}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.59\textwidth]{figures/fig2_gdn_rankk_physics_and_partial_commit.pdf}
+\caption{(a) \texttt{24\,MiB} on-chip 6T SRAM partitioning across GDN state, Rank-1 Delta-Log FIFO, and hybrid KV window, (b) partial-acceptance commit latency scaling across $k_{\mathrm{acc}} \in [1, 16]$, and (c) \texttt{Qwen3.6-35B-A3B} throughput across GDN commit regimes.}
+\label{fig:gdn_physics}
+\end{figure*}
+
+\subsection{\texorpdfstring{64-Slice \texttt{1,024-Lane} Closed Ledger, SRAM Ports, and \texttt{MXFP6}}{64-Slice 1,024-Lane Closed Ledger, SRAM Ports, and MXFP6}}
+\label{subsec:gdn_datapath}
+
+In \texttt{Qwen3.6-35B-A3B}'s 30 GDN layers~\cite{ref17_yang2025gdn}, \texttt{32} heads $\times$ $128 \times 128$ matrices occupy $30 \times 32 \times 128 \times 128 \times 1\,\mathrm{B} = 15,728,640\,\mathrm{B} = \mathbf{15.0000\,\mathrm{MiB}}$ in \texttt{FP8}. A 16-slot ring \texttt{Delta-Log FIFO} buffering Rank-1 tuples ($\mathbf{k}_t, \boldsymbol{\delta}_t \in \mathbb{R}^{32 \times 128}$ in BF16 plus $\alpha_t$, totaling $3,010,560\,\mathrm{B} = \mathbf{2.8711\,\mathrm{MiB}}$) shares the \texttt{24.00\,MiB} 6T SRAM (Fig.~\ref{fig:hw_gdn_datapath}, left, and Fig.~\ref{fig:gdn_physics}(a)), leaving \texttt{6.1289\,MiB} for the 10 full-attention layers (\textbf{\texttt{627} tokens} at $10,240\,\mathrm{B/tok}$).
+
+Exploiting bilinearity of $\mathbf{S}_t = \alpha_t \mathbf{S}_{t-1} + \mathbf{k}_t \boldsymbol{\delta}_t^\top$, an inverse-order polynomial decay prefix merger (\texttt{ST\_SETUP} in Fig.~\ref{fig:hw_gdn_datapath}) pre-fuses up to 8 steps per RMW pass:
+\begin{equation}
+\mathbf{S}_{t_0 + k} = \Bigl(\prod_{j=1}^{k}\alpha_{t_0+j}\Bigr)\mathbf{S}_{t_0} + \sum_{j=1}^{k}\underbrace{\Bigl(\prod_{m=j+1}^{k}\alpha_{t_0+m}\Bigr)}_{\text{fused suffix decay}}\mathbf{k}_{t_0+j}\boldsymbol{\delta}_{t_0+j}^\top,
+\label{eq:gdn_rankk}
+\end{equation}
+compressing any $1 \le k_{\mathrm{acc}} \le 16$ commit into $\lceil k_{\mathrm{acc}}/8 \rceil \in \{1, 2\}$ passes via the \texttt{enable\_gamma} pass selector. \texttt{gdn\_rankk\_commit\_v5} instantiates \textbf{\texttt{64} slices $\times$ \texttt{16} lanes = \texttt{1,024} parallel lanes}. Each lane houses \texttt{1} decay + \texttt{8} rank-1 \texttt{8$\times$8} multipliers (\texttt{9} multipliers feeding a 9-to-1 adder tree into a 20-bit accumulator, \texttt{LTP = 54}), totaling $1,024 \times 9 = \mathbf{9,216}$ \textbf{\texttt{8$\times$8} multipliers}. Cross-PDK \texttt{OpenSTA} signs off the 64-slice engine at \textbf{\texttt{4.5536\,mm$^2$}} in 28\,nm and \textbf{\texttt{0.875\,W}} VCD active power (\texttt{$\alpha = 0.0561$}), which we adopt over raw \texttt{Yosys} gate-equivalent estimates (\texttt{7.70M\,GE}, \texttt{3.4667\,mm$^2$}, \texttt{2.70\,W} 100\%-toggle ceiling).
+
+Table~\ref{tab:gdn_deltalog} closes the SRAM port and \texttt{MXFP6} hardware ledger at \texttt{500\,MHz} ($15,728,640 / 1,024 = 15,360$ RMW beats = \textbf{\texttt{30.720\,$\mu$s/pass}} at \texttt{1,024\,GB/s}):
+(1) \textbf{\texttt{Banked-1R1W} (\texttt{1.12$\times$} area, primary)} interleaves odd/even 6T banks (\texttt{Addr $2m$}/\texttt{$2m{+}1$}) for single-cycle conflict-free \texttt{1R+1W} (\texttt{72.305\,mm$^2$} SRAM, \textbf{\texttt{197.778\,mm$^2$}} die, \texttt{30.720\,$\mu$s/pass}, \texttt{1,340.17\,tok/s}).
+(2) \textbf{\texttt{DP-8T 1R1W} (\texttt{1.45$\times$} area)} adds \textbf{\texttt{+17.075\,mm$^2$}} (\texttt{214.853\,mm$^2$} die) for identical \texttt{1,340.17\,tok/s} (\texttt{6.238\,tok/s/mm$^2$}).
+(3) \textbf{\texttt{Single-Port 1RW-6T} (\texttt{1.00$\times$} area)} halves bandwidth to \texttt{512\,GB/s}, doubling pass time to \textbf{\texttt{61.440\,$\mu$s}} (\texttt{1.393\,$\mu$s} mean exposed, \texttt{P99 = 61.452\,$\mu$s}), yet async draft hiding limits throughput loss to \texttt{0.02\%} (\textbf{\texttt{1,339.89\,tok/s}}) while saving \texttt{8.909\,mm$^2$} (\texttt{188.869\,mm$^2$}, \texttt{7.094\,tok/s/mm$^2$}).
+(4) \textbf{\texttt{MXFP6} compute-capacity decoupling:} Block-32 \texttt{E8M0 + E2M3} (\texttt{25\,B/32 elems} = \texttt{6.25\,bit/elem}) shrinks state to \textbf{\texttt{11.7188\,MiB}}, expanding hybrid KV by \texttt{53.6\%} to \textbf{\texttt{9.4102\,MiB} (\texttt{963\,tok})}. At fixed \textbf{64 slices / \texttt{1,024} lanes} (\texttt{15,360} block-aligned beats), pass latency stays \textbf{\texttt{30.720\,$\mu$s}} (\textbf{\texttt{1,343.22\,tok/s}} from higher KV hit rate), whereas scaling compute to \textbf{82 slices / \texttt{1,312} lanes (\texttt{11,808} muls, \texttt{199.458\,mm$^2$})} cuts beats to \texttt{12,000} and pass time to \textbf{\texttt{24.000\,$\mu$s}} (\texttt{1,343.27\,tok/s}).
+
+\subsection{\texorpdfstring{Async Draft Hiding and Comparison Against \texttt{DeltaLog}}{Async Draft Hiding and Comparison Against DeltaLog}}
+\label{subsec:gdn_async_deltalog}
+
+\begin{table*}[!t]
+\centering
+\caption{Rank-$k$ GDN Engine SRAM Port Topologies, \texttt{MXFP6} Compute-Capacity Decoupling, and Tail-Stall Quantile Comparison Against \texttt{DeltaLog}~\cite{ref59_lin2026deltalog} on \texttt{Qwen3.6-35B-A3B} (Model Projections)}
+\label{tab:gdn_deltalog}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{GDN Transaction \& SRAM Regime} & \textbf{Slices / Lanes (\texttt{8$\times$8} Muls)} & \textbf{State / KV (\texttt{MiB} / \texttt{tok})} & \textbf{Die Area (\texttt{mm$^2$})} & \textbf{Throughput (\texttt{tok/s})} & \textbf{Raw Commit ($\mu$s)} & \textbf{Exposed Mean ($\mu$s)} & \textbf{\texttt{P50 / P95 / P99 / Max} ($\mu$s)} & \textbf{Exposed Ratio} \\
+\midrule
+\texttt{Off-Chip DRAM Sync} & \texttt{N/A} (Off-chip \texttt{H2-NMP} reload) & \texttt{0} on-chip (\texttt{0\,tok}) & \texttt{109.391} & \texttt{1,313.50} & \texttt{30.267} & \texttt{30.267} & \texttt{0.002 / 98.30 / 98.30 / 98.30} & \texttt{100.0\%} \\
+\texttt{Seq-SRAM-24MB Sync} & Sequential unrolled ($k$ RMW passes) & \texttt{15.00} / \texttt{6.13} (\texttt{627t}) & \texttt{183.632} & \texttt{1,286.19} & \texttt{135.704} & \texttt{135.704} & \texttt{92.17 / 307.24 / 307.24 / 491.59} & \texttt{100.0\%} \\
+\texttt{DeltaLog Periodic Sync}~\cite{ref59_lin2026deltalog} & Deferred log periodic sync flush & \texttt{15.00}+Log / \texttt{627t} & \texttt{197.778} & \texttt{1,330.57} & \texttt{27.855} & \texttt{27.855} & \texttt{30.72 / 46.09 / 46.10 / 76.82} & \texttt{100.0\%} \\
+\texttt{Rank-k FP8 Sync} & \texttt{64}-Slice \texttt{1,024L} (\texttt{9,216}) & \texttt{15.00} / \texttt{6.13} (\texttt{627t}) & \texttt{197.778} & \texttt{1,326.18} & \texttt{32.971} & \texttt{32.971} & \texttt{30.73 / 61.47 / 61.47 / 61.48} & \texttt{100.0\%} \\
+\texttt{Rank-k Dual-33MB Sync} & \texttt{64}-Slice \texttt{1,024L} (Dual Bank) & \texttt{30.00} / \texttt{0} (\texttt{0\,tok}) & \texttt{228.512} & \texttt{1,322.67} & \texttt{9.252} & \texttt{9.252} & \texttt{0.002 / 30.73 / 30.74 / 61.46} & \texttt{100.0\%} \\
+\texttt{Rank-k Async (1RW-6T)} & \texttt{64}-Slice \texttt{1,024L} (\texttt{512\,GB/s}) & \texttt{15.00} / \texttt{6.13} (\texttt{627t}) & \texttt{188.869} & \texttt{1,339.89} & \texttt{65.374} & \texttt{1.393} & \texttt{0.0 / 0.0 / 61.45 / 122.92} & \texttt{1.95\%} \\
+\textbf{\texttt{Rank-k Async (Banked-1R1W)}} & \textbf{\texttt{64}-Slice \texttt{1,024L} (\texttt{1024\,GB/s})} & \textbf{\texttt{15.00} / \texttt{6.13} (\texttt{627t})} & \textbf{\texttt{197.778}} & \textbf{\texttt{1,340.17}} & \textbf{\texttt{32.694}} & \textbf{\texttt{0.697}} & \textbf{\texttt{0.0 / 0.0 / 30.73 / 61.48}} & \textbf{\texttt{1.95\%}} \\
+\texttt{DP-8T 1R1W (Full Dual-Port)} & \texttt{64}-Slice \texttt{1,024L} (\texttt{1024\,GB/s}) & \texttt{15.00} / \texttt{6.13} (\texttt{627t}) & \texttt{214.853} & \texttt{1,340.17} & \texttt{32.694} & \texttt{0.697} & \texttt{0.0 / 0.0 / 30.73 / 61.48} & \texttt{1.95\%} \\
+\texttt{MXFP6 Async (1024L Fixed)} & \texttt{64}-Slice \texttt{1,024L} (\texttt{9,216}) & \texttt{11.72} / \texttt{9.41} (\texttt{963t}) & \texttt{197.985} & \texttt{1,343.22} & \texttt{32.873} & \texttt{0.655} & \texttt{0.0 / 0.0 / 30.73 / 61.47} & \texttt{1.92\%} \\
+\texttt{MXFP6 Async (1312L Scaled)} & \texttt{82}-Slice \texttt{1,312L} (\texttt{11,808}) & \texttt{11.72} / \texttt{9.41} (\texttt{963t}) & \texttt{199.458} & \texttt{1,343.27} & \texttt{25.685} & \texttt{0.512} & \texttt{0.0 / 0.0 / 24.01 / 48.03} & \texttt{1.92\%} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+During target verification, speculative $(\mathbf{k}_t, \boldsymbol{\delta}_t, \alpha_t)$ tuples append to the ring \texttt{Delta-Log FIFO} without altering committed state. Once $k_{\mathrm{acc}}$ resolves, Tier-0 commits $\mathbf{S}_{t_0 + k_{\mathrm{acc}}}$ \emph{concurrently} while Tier-1 NMP executes \texttt{DFlash-6L} draft round $t+1$ (Fig.~\ref{fig:hw_gdn_datapath}, bottom). Because NMP drafting (\texttt{68{\normalfont--}145\,$\mu$s}) exceeds single-pass Rank-$k$ commit (\texttt{30.72\,$\mu$s}, covering \texttt{71.03\%} of rounds with $k_{\mathrm{acc}} \le 8$), commits hide completely on \texttt{98.05\%} of rounds. In Table~\ref{tab:gdn_deltalog}, periodic synchronous \textbf{\texttt{DeltaLog}}~\cite{ref59_lin2026deltalog} cuts mean exposed stall from \texttt{135.704\,$\mu$s} (\texttt{Seq-SRAM-24MB}, \texttt{P95 = 307.24\,$\mu$s}, \texttt{1,286.19\,tok/s}) to \textbf{\texttt{27.855\,$\mu$s}} (\texttt{1,330.57\,tok/s}), yet exposes stalls on \texttt{100.0\%} of flushes (\texttt{P95 = 46.09\,$\mu$s}, \texttt{Max = 76.82\,$\mu$s}). ResiSpec-CIM's async \texttt{Banked-1R1W} engine reaches \textbf{\texttt{P50 = P95 = 0.0\,$\mu$s}} and \textbf{\texttt{0.697\,$\mu$s}} mean exposed stall (\textbf{\texttt{40.0$\times$} lower} than \texttt{DeltaLog}, \texttt{+14.00\,tok/s} over \texttt{Rank-k FP8 Sync}), while \texttt{Dual-33MB Sync} (\texttt{228.51\,mm$^2$}) loses on-chip KV and trails at \texttt{1,322.67\,tok/s}.
+
+\subsection{\texorpdfstring{Four-Level Lossless Taxonomy and Live 30-Layer \texttt{Qwen3.6-35B} Audit}{Four-Level Lossless Taxonomy and Live 30-Layer Qwen3.6-35B Audit}}
+\label{subsec:gdn_numerical_fidelity}
+
+\begin{table*}[!t]
+\centering
+\caption{Live 30-Layer \texttt{Qwen3.6-35B-A3B} GDN State and 40-Layer Next-Token Logits Audit (\texttt{3$\times$8 = 24} Chained Steps) Plus \texttt{1K..32K} Long-Context Relative-$L_2$ State Drift}
+\label{tab:gdn_fidelity}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{State Format} & \textbf{Commit Mode} & \textbf{\texttt{k=16} 1-Win Rel-$L_2$} & \textbf{\texttt{3$\times$8=24} State Rel-$L_2$ (Max)} & \textbf{40L Next-Tok Mean KL} & \textbf{Top-1 / Top-5 (\%)} & \textbf{\texttt{1K} Rel-$L_2$} & \textbf{\texttt{4K} Rel-$L_2$} & \textbf{\texttt{16K} Rel-$L_2$} & \textbf{\texttt{32K} Rel-$L_2$} \\
+\midrule
+\texttt{FP32} (Ref.) & \texttt{Seq} / \texttt{Rank-k} & \texttt{0.000000} & \texttt{0.000000} (\texttt{0.0000}) & \texttt{0.000000} & \texttt{100.0 / 100.0} & \texttt{0.000000} & \texttt{0.000000} & \texttt{0.000000} & \texttt{0.000000} \\
+\texttt{BF16} & \texttt{Seq} & \texttt{0.005315} & \texttt{0.006390} (\texttt{0.0118}) & \texttt{0.001717} & \texttt{100.0 / 100.0} & \texttt{0.035074} & \texttt{0.135396} & \texttt{0.199826} & \texttt{0.224387} \\
+\texttt{BF16} & \texttt{Rank-k} & \texttt{0.002487} & \texttt{0.002711} (\texttt{0.0043}) & \texttt{0.000015} & \texttt{100.0 / 100.0} & \texttt{0.006381} & \texttt{0.023826} & \texttt{0.042580} & \texttt{0.052540} \\
+\texttt{Q7\_Block32} & \texttt{Seq} & \texttt{0.026837} & \texttt{0.029681} (\texttt{0.0391}) & \texttt{0.002268} & \texttt{100.0 / 100.0} & \texttt{0.136821} & \texttt{0.259165} & \texttt{0.323183} & \texttt{0.325186} \\
+\textbf{\texttt{Q7\_Block32}} & \textbf{\texttt{Rank-k}} & \textbf{\texttt{0.020247}} & \textbf{\texttt{0.021186}} (\texttt{0.0254}) & \textbf{\texttt{0.000546}} & \textbf{\texttt{100.0 / 95.0}} & \textbf{\texttt{0.032615}} & \textbf{\texttt{0.094922}} & \textbf{\texttt{0.167304}} & \textbf{\texttt{0.159957}} \\
+\texttt{FP8\_E4M3} & \texttt{Seq} & \texttt{0.068135} & \texttt{0.079068} (\texttt{0.1277}) & \texttt{0.001717} & \texttt{100.0 / 100.0} & \texttt{0.428793} & \texttt{0.577100} & \texttt{0.591946} & \texttt{0.618226} \\
+\textbf{\texttt{FP8\_E4M3}} & \textbf{\texttt{Rank-k}} & \textbf{\texttt{0.038942}} & \textbf{\texttt{0.042158}} (\texttt{0.0559}) & \textbf{\texttt{0.000438}} & \textbf{\texttt{100.0 / 100.0}} & \textbf{\texttt{0.216288}} & \textbf{\texttt{0.305512}} & \textbf{\texttt{0.344607}} & \textbf{\texttt{0.327719}} \\
+\texttt{MXFP6\_bs32} & \texttt{Seq} & \texttt{0.079467} & \texttt{0.090388} (\texttt{0.1282}) & \texttt{0.023133} & \textbf{\texttt{75.0 / 100.0}} & \texttt{0.444511} & \texttt{0.595898} & \texttt{0.610640} & \texttt{0.635014} \\
+\textbf{\texttt{MXFP6\_bs32}} & \textbf{\texttt{Rank-k}} & \textbf{\texttt{0.052065}} & \textbf{\texttt{0.055151}} (\texttt{0.0720}) & \textbf{\texttt{0.005981}} & \textbf{\texttt{100.0 / 100.0}} & \textbf{\texttt{0.230597}} & \textbf{\texttt{0.320455}} & \textbf{\texttt{0.355521}} & \textbf{\texttt{0.344491}} \\
+\texttt{Q7\_Unscaled} & \texttt{Seq} & \texttt{0.409779} & \texttt{0.420686} (\texttt{0.8587}) & \texttt{0.100381} & \texttt{100.0 / 95.0} & \texttt{0.543201} & \texttt{0.589500} & \texttt{0.582025} & \texttt{0.593468} \\
+\texttt{Q7\_Unscaled} & \texttt{Rank-k} & \texttt{0.440005} & \texttt{0.449203} (\texttt{0.8328}) & \texttt{0.089570} & \texttt{100.0 / 90.0} & \texttt{0.454001} & \texttt{0.480919} & \texttt{0.486432} & \texttt{0.496615} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+We separate four lossless levels: \emph{Level 1} (exact speculative rejection/greedy verification, verified at \texttt{96/96 = 100.0\%} in live HIL), \emph{Level 2} (\texttt{FP32} algebraic equivalence between \texttt{Seq} and Eq.~\eqref{eq:gdn_rankk}, verified across 4 held-out prompts $\times$ 24 steps on all 30 live \texttt{Qwen3.6-35B} GDN layers at \textbf{\texttt{mean\_rel\_l2 = max\_rel\_l2 = 0.00e+00}} vs.\ \texttt{DynamicCache.\allowbreak recurrent\_states}), \emph{Level 3} (state storage numerical format fidelity across \texttt{BF16/FP8/MXFP6/Q7}, where live 30-layer states show \texttt{rms = 0.02635}, \texttt{p99 = 0.02364}, and heavy-tailed \textbf{\texttt{max$|S|$ = 20.33709}} with \texttt{0.0139\%} mean and \texttt{0.2174\%} peak-layer elements $>1.0$), and \emph{Level 4} (quarantined \texttt{BankTieBreak} in Section~\ref{subsec:quarantined}).
+
+Injecting quantized 30-layer states into the 40-layer \texttt{Qwen3.6-35B} backbone over \texttt{3$\times$8 = 24} steps and extrapolating to \texttt{1K..32K} (Table~\ref{tab:gdn_fidelity}, Fig.~\ref{fig:fidelity_iso_area}(a)--(b)) reveals three properties. (1) \textbf{Rank-$k$ cuts re-rounding error:} \texttt{FP8\_E4M3\_RankK} halves 24-step state error vs.\ \texttt{Seq} (\texttt{0.042158} vs.\ \texttt{0.079068}, KL \texttt{0.000438} vs.\ \texttt{0.001717}), and \textbf{\texttt{MXFP6\_RankK} restores \texttt{100.0\%} Top-1 match} (KL \texttt{0.005981}) whereas 24-step \texttt{MXFP6\_Seq} drops to \texttt{75.0\%} Top-1 (KL \texttt{0.023133}). (2) \textbf{Block-32 \texttt{E8M0} scaling is essential:} \texttt{Q7\_Unscaled} clips outliers (\texttt{0.4207{\normalfont--}0.4492} Rel-$L_2$, \texttt{0.8587} max, drifting to \texttt{0.9464{\normalfont--}0.9915} in early layers), whereas \texttt{Q7\_Block32\_RankK} (\texttt{8.25\,bit/elem}) achieves \texttt{0.021186} Rel-$L_2$. (3) \textbf{\texttt{1K..32K} drift disclosure:} Across \texttt{L0/L14/L28}, Rank-$k$ lowers \texttt{32K} drift by \textbf{\texttt{1.8$\times${\normalfont--}4.3$\times$}} (\texttt{0.0525} vs.\ \texttt{0.2244} in \texttt{BF16}, \texttt{0.1600} vs.\ \texttt{0.3252} in \texttt{Q7\_Block32}). Because unrefreshed \texttt{32K} \texttt{FP8}/\texttt{MXFP6\_RankK} reaches \texttt{0.3277}/\texttt{0.3445} Rel-$L_2$ (\texttt{0.6182}/\texttt{0.6350} in \texttt{Seq}), periodic BF16 anchor refresh or \texttt{Q7\_Block32} is recommended past \texttt{16K{\normalfont--}32K} tokens.
+
+% ==========================================================================
+% SECTION V: HIGH-ENTROPY MOE LOCALITY AND ANTI-CONFLICT SCHEDULING
+% ==========================================================================
+\section{High-Entropy MoE Locality, Offline Co-Activation Coloring, and Two-Level Conflict Mitigation}
+\label{sec:moe}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.59\textwidth]{figures/fig3_moe_skew_w4a8_probes_and_po2_conflicts.pdf}
+\caption{(a) Leakage-free 50/50 held-out MoE expert skew on \texttt{Qwen3.6-35B-A3B} (256E) and \texttt{Qwen3-30B-A3B} (128E), (b) 4-layer \texttt{1.0\,MiB W4A8} probe Top-8 recall vs.\ FP16 and uniform random, and (c) cumulative bank-conflict reduction under DSATUR coloring, \texttt{Po2-25\%}, and \texttt{Normal-Ch Spill2}.}
+\label{fig:moe_conflicts}
+\end{figure*}
+
+\subsection{\texorpdfstring{Leakage-Free 50/50 Split and \texttt{1.0\,MiB W4A8} 4-Layer Probe}{Leakage-Free 50/50 Split and 1.0 MiB W4A8 4-Layer Probe}}
+\label{subsec:moe_probe}
+
+Under a non-overlapping \texttt{50\%/50\%} calibration/evaluation split (Fig.~\ref{fig:moe_conflicts}(a)), Top-25\% popular experts cover only \textbf{\texttt{53.61\%}} of held-out requests on \texttt{Qwen3.6} (\texttt{37.32\%} in the flattest layer) and \textbf{\texttt{49.41\%}} on \texttt{Qwen3-30B}, precluding small static hot-expert caches. Instead, a \textbf{\texttt{1.0\,MiB W4A8} 4-layer linear probe} (\texttt{w4a8\_probe\_top8\_v5}) predicts per-bank load ahead of verification (Fig.~\ref{fig:moe_conflicts}(b)), achieving \texttt{32.80\%} (current) and \texttt{37.49\%} (step $j{+}1$) Top-8 recall on \texttt{Qwen3.6} (\textbf{\texttt{0.55{\normalfont--}0.60\,pp}} below FP16 \texttt{33.35\%/38.09\%}) and \texttt{40.56\%/48.32\%} on \texttt{Qwen3-30B} (\textbf{\texttt{0.90{\normalfont--}1.11\,pp}} below FP16, vs.\ \texttt{6.25\%} random).
+
+\subsection{\texorpdfstring{DSATUR Coloring, Zero-LUT Slicing, and \texttt{Po2-25\% + Spill2}}{DSATUR Coloring, Zero-LUT Slicing, and Po2-25\% + Spill2}}
+\label{subsec:moe_coloring_po2}
+
+With 100\% of MoE experts resident in Tier-1 16-channel 3D-HB NMP, \texttt{nmp\_po2\_spill\_arbiter\_v5} combines three runtime-LUT-free mechanisms:
+(1) \textbf{Offline \texttt{CoAct Graph Coloring}:} Built solely from the \texttt{50\%} calibration split, \texttt{DSATUR} coloring~\cite{ref50_brelaz1979dsatur} places frequently co-activated experts into distinct physical banks $b \in \{0,\dots,15\}$ at load time.
+(2) \textbf{Zero-LUT \texttt{[16*b +: cap]} Bit-Slice Protocol:} Permuting expert IDs into 16-slot bank segments lets hardware index \texttt{req\_mask[16*b +: cap]} via static wire slicing ($\mathrm{cap} \in \{4, 8, 16\}$ via CSR mask), natively supporting $E \in \{8, 64, 128, 256\}$ with zero crossbar MUXes or RTL changes.
+(3) \textbf{\texttt{Po2-25\%} Dual-Homing + 2-Way Normal-Ch Spill:} Applying \texttt{Power-of-Two Choices (Po2)}~\cite{ref49_mitzenmacher2001po2}, Top-25\% popular experts keep one shadow copy in their least-correlated secondary Tier-1 DRAM bank (zero Tier-0 area) and dispatch to $\arg\min(\mathrm{Load}[b_1], \mathrm{Load}[b_2])$, while up to $M \le 2$ straggler cold experts peel onto 4-channel \texttt{Normal-Ch} DDR (\texttt{64\,GB/s})~\cite{ref44_hwang2024pregated,ref45_kim2024monde,ref48_yun2024duplex}.
+
+\subsection{Cross-Granularity Crossover and Dynamic Widening Feedback}
+\label{subsec:moe_crossover}
+
+\begin{table*}[!t]
+\centering
+\caption{Held-Out MoE Routing Locality, 4-Layer \texttt{W4A8} Probe Recall, and Stepwise Gains of \texttt{CoactGraph + Po2 + Normal-Ch Spill} (Model Projections)}
+\label{tab:moe_ablation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Model \& Routing / Placement Policy} & \textbf{Eval Top-25\% Mass | Probe Recall (\texttt{W4A8} / \texttt{FP16})} & \textbf{Throughput (\texttt{tok/s})} & \textbf{Energy (\texttt{mJ/tok})} & \textbf{Mean Acc.\ / Mean $W$} & \textbf{Pre-Spill Max Bank Depth} & \textbf{Spilled / Po2 Re-routed} \\
+\midrule
+\textbf{\texttt{Qwen3.6} (\texttt{Modulo}, \texttt{Spill=0})} & Mass \texttt{53.61\%} | Probe \texttt{32.80\%}/\texttt{33.35\%} ($j{+}1$: \texttt{37.49\%}) & \texttt{1,126.94} & \texttt{12.274} & \texttt{4.2349} / \texttt{4.6058} & \texttt{3.7009} & \texttt{0.000} / \texttt{0.0} \\
+\texttt{Qwen3.6} (\texttt{CoactGraph}, \texttt{Spill=0}) & Strict 50/50 calibration-evaluation split & \texttt{1,189.62} & \texttt{12.234} & \texttt{4.2828} / \texttt{4.6971} & \texttt{3.3388} & \texttt{0.000} / \texttt{0.0} \\
+\texttt{Qwen3.6} (\texttt{Po2-25\%}, \texttt{Spill=0}) & Zero extra off-chip CIM weight writes & \texttt{1,300.37} & \texttt{12.156} & \texttt{4.3329} / \texttt{4.7660} & \texttt{2.8889} & \texttt{0.000} / \texttt{456.9} \\
+\textbf{\texttt{Qwen3.6} (\texttt{Po2-25\%+Spill2}, Primary)} & \textbf{Total conflict cut \texttt{22.25\%} (\texttt{3.70 $\to$ 2.88})} & \textbf{\texttt{1,340.17}} & \textbf{\texttt{12.193}} & \texttt{4.4137} / \texttt{4.9163} & \textbf{\texttt{2.8776}} & \textbf{\texttt{0.385}} / \texttt{466.3} \\
+\texttt{Qwen3.6} (\texttt{Po2-50\%+Spill2}, Capacity Control) & Tier-1 DRAM \texttt{50\%} shadow redundancy bound & \texttt{1,378.72} & \texttt{12.158} & \texttt{4.4252} / \texttt{4.9379} & \texttt{2.8049} & \texttt{0.325} / \texttt{738.1} \\
+\midrule
+\textbf{\texttt{Qwen3-30B} (\texttt{Modulo}, \texttt{Spill=0})} & Mass \texttt{49.41\%} | Probe \texttt{40.56\%}/\texttt{41.46\%} ($j{+}1$: \texttt{48.32\%}) & \texttt{804.57} & \texttt{14.081} & \texttt{3.9966} / \texttt{4.3490} & \texttt{3.2121} & \texttt{0.000} / \texttt{0.0} \\
+\texttt{Qwen3-30B} (\texttt{CoactGraph}, \texttt{Spill=0}) & Zero-LUT bit-slice protocol ($E=128$) & \texttt{881.16} & \texttt{13.913} & \texttt{4.0927} / \texttt{4.4706} & \texttt{2.8244} & \texttt{0.000} / \texttt{0.0} \\
+\texttt{Qwen3-30B} (\texttt{Po2-25\%}, \texttt{Spill=0}) & Pre-spill bank-conflict baseline & \texttt{970.66} & \texttt{13.866} & \texttt{4.1162} / \texttt{4.5162} & \texttt{2.5141} & \texttt{0.000} / \texttt{450.7} \\
+\textbf{\texttt{Qwen3-30B} (\texttt{Po2-25\%+Spill2}, Primary)} & \textbf{Spill lowers $C(W)$, inducing dynamic widening} & \textbf{\texttt{1,025.81}} & \textbf{\texttt{13.786}} & \textbf{\texttt{4.3264} / \texttt{4.8103}} & \texttt{2.5498} (widened $W$) & \textbf{\texttt{0.362}} / \texttt{467.8} \\
+\texttt{Qwen3-30B} (\texttt{Po2-50\%+Spill2}, Capacity Control) & Tier-1 DRAM \texttt{50\%} shadow redundancy bound & \texttt{1,063.83} & \texttt{13.709} & \texttt{4.3298} / \texttt{4.8020} & \texttt{2.5207} & \texttt{0.303} / \texttt{767.8} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Analytical 3D-HB NMP vs.\ on-die reload modeling across $W \in [1, 16]$ shows that fine-grained experts (\texttt{1.50{\normalfont--}2.25\,MiB} in \texttt{Qwen3.6}, \texttt{Qwen3-30B}, and \texttt{Fine-64E}) favor point-to-point NMP execution across $W \le 4$ before unmitigated $W \ge 8$ bank queuing dominates, whereas coarse \texttt{Mixtral-8x7B} (\texttt{84.0\,MiB}) favors in-place NMP across $W \le 8$. In Table~\ref{tab:moe_ablation}, \textbf{\texttt{Qwen3.6}} peak bank depth drops by \textbf{\texttt{22.25\%}} (\texttt{3.7009 $\to$ 3.3388 $\to$ 2.8889 $\to$ 2.8776}), boosting throughput \textbf{\texttt{+18.92\%}} from \texttt{1,126.94} to \textbf{\texttt{1,340.17\,tok/s}}. On \textbf{\texttt{Qwen3-30B}}, adding \texttt{Spill=2} atop \texttt{Po2-25\%} lifts throughput by \texttt{+55.15\,tok/s} (\texttt{970.66 $\to$ 1,025.81\,tok/s}) while \emph{pre-spill} raw bank depth moves from \textbf{\texttt{2.5141} to \texttt{2.5498}}. This reflects closed-loop controller feedback: 2-way \texttt{Normal-Ch} spill lowers verification cost $C(W)$ at wider windows, prompting \texttt{ra\_prism\_v5\_ctrl} to widen mean selected $\bar{W}$ from \textbf{\texttt{4.5162} to \texttt{4.8103}} (accepted tokens \textbf{\texttt{4.1162 $\to$ 4.3264}}). Wider windows wake slightly more pre-spill experts (\texttt{2.5498}), yet peeling \texttt{0.3624} tail experts/layer lowers post-spill NMP stall depth. While \texttt{Po2-50\%+Spill2} reaches \texttt{1,378.72}/\texttt{1,063.83\,tok/s}, we adopt \texttt{Po2-25\%} to bound DRAM redundancy.
+
+% ==========================================================================
+% SECTION VI: HARDWARE ROUTER-AWARE WIDTH CONTROLLER
+% ==========================================================================
+\section{Hardware Router-Aware Width Controller and Dual-Core RTL Microarchitecture}
+\label{sec:raprism}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.59\textwidth]{figures/fig_hw_raprism_po2_circuit.pdf}
+\caption{RTL pipeline and feedback circuit schematic of the two-level anti-conflict arbiter (\texttt{nmp\_po2\_spill\_arbiter\_v5}, \texttt{0.0256\,mm$^2$}, \texttt{8.12\,mW}) and 8-way parallel 3-stage multiplier-free width controller (\texttt{ra\_prism\_v5\_ctrl}, \texttt{250\,MHz}, \texttt{3\,cyc = 12.0\,ns}, \texttt{LTP = 106}, \texttt{0.1294\,mm$^2$}) with the Robbins-Monro \texttt{24-bit uQ8.16} dual-price feedback loop.}
+\label{fig:hw_raprism_circuit}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.59\textwidth]{figures/fig4_dual_rtl_pipeline_and_uq816_convergence.pdf}
+\caption{(a) \texttt{Yosys 0.71} logic-level depth (\texttt{LTP}) across dual RTL cores, (b) online dual-price convergence showing \texttt{24-bit uQ8.16} eliminating the \texttt{16-bit uQ8.8} truncation deadzone at \texttt{lr\_shift=10} (\texttt{203} vs.\ stalled \texttt{103}), and (c) single-slice \texttt{gdn\_rankk\_commit\_v5} closed-loop \texttt{Q7} fixed-point error bounds across $k_{\mathrm{acc}} \in [1, 16]$.}
+\label{fig:rtl_uq816}
+\end{figure*}
+
+\subsection{\texorpdfstring{3-Stage Multiplier-Free Pipeline and \texttt{24-bit uQ8.16} Loop}{3-Stage Multiplier-Free Pipeline and 24-bit uQ8.16 Loop}}
+\label{subsec:raprism_pipeline}
+
+To select the Dinkelbach optimal width $W_{\mathrm{opt}} \in \mathcal{W} = \{2, 3, 4, 6, 8, 10, 12, 16\}$~\cite{ref52_dinkelbach1967fractional} in \textbf{\texttt{12.0\,ns}} (\texttt{3} cycles @ \texttt{250\,MHz}), \texttt{ra\_prism\_v5\_ctrl} uses an 8-way parallel 3-stage pipeline (Fig.~\ref{fig:hw_raprism_circuit}, right). \textbf{Stage S1 (\texttt{LTP = 106})} computes 16-bank \texttt{popcount16} slices, a 4-level max-depth tree, and spill subtraction to output $(N_{\mathrm{hot}}, N_{\mathrm{cold}}, D_{\mathrm{eff}})$. \textbf{Stage S2 (\texttt{LTP = 42})} adds base LUT \texttt{C\_base(W)} and shift-add terms ($c_{\mathrm{hot}} N_{\mathrm{hot}} + c_{\mathrm{cold}} N_{\mathrm{cold}} + c_{\mathrm{conf}} D_{\mathrm{eff}}$) into a 16-bit cost $C(W)$ with zero DSP multipliers. \textbf{Stage S3 (\texttt{LTP = 42})} subtracts shift-add penalty $\lambda_t C(W)$ (\texttt{Q16.16}) from Pool Adjacent Violators Algorithm (PAVA)-calibrated isotonic returns $\mathbb{E}[A(W)]$ (\texttt{uQ8.8})~\cite{ref51_barlow1972isotonic} to form 42-bit surpluses $S(W)$, driving a 3-level binary \texttt{argmax} tree (\texttt{W\_opt[2:0]}, with gated TieBreak locked at \texttt{eps=0.0, en=0}). Three distinct \texttt{Qwen3.6} means must be distinguished: fixed full-window acceptance $\mathbb{E}[A \mid W=16] = \mathbf{8.0838}$, dynamic-width acceptance $\mathbb{E}[A \mid W=W_{\mathrm{dyn}}] = \mathbf{4.4137}$ (at $\bar{W} = \mathbf{4.9163}$), and baseline \texttt{Seq-SRAM-24MB} mean RMW pass count \textbf{\texttt{4.4168}}.
+
+In the Robbins-Monro dual update $\lambda_{t+1} = \lambda_t + 2^{-\mathrm{lr\_shift}}(A_t - \lambda_t C_t)$~\cite{ref53_robbins1951stochastic}, a \texttt{16-bit uQ8.8} register at $\mathrm{lr\_shift} \ge 10$ truncates sub-LSB increments in $[-0.5, 0.5)$ to zero, stalling at \texttt{lam\_q8 = 103} vs.\ ideal \texttt{204.8} (Fig.~\ref{fig:rtl_uq816}(b)). Extending an 8-bit sub-LSB guard forms our \textbf{\texttt{24-bit uQ8.16} accumulator} (\texttt{lambda\_acc\_q16[23:0]}), converging to \textbf{\texttt{203}} (within \texttt{0.016\%} of FP64 host Dinkelbach \texttt{1,340.39\,tok/s}, Table~\ref{tab:ablation_16} \texttt{L8}).
+
+\subsection{\texorpdfstring{\texttt{Yosys 0.71} Synthesis and On-Die HW vs.\ SW vs.\ Host Sync}{Yosys 0.71 Synthesis and On-Die HW vs. SW vs. Host Sync}}
+\label{subsec:yosys_ctrl_comparison}
+
+\begin{table*}[!t]
+\centering
+\caption{Dual-Core \texttt{Yosys 0.71} Synthesis Metrics and Lateral Comparison of On-Die Hardware Control vs.\ On-Die Embedded RISC-V Software vs.\ Host-PCIe Synchronization}
+\label{tab:yosys_ctrl_comp}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Synthesized Core / Controller Realization} & \textbf{Logic Levels / Flip-Flops / \texttt{28\,nm} Delay} & \textbf{Gate Equiv.\ (\texttt{GE}) / Area (\texttt{mm$^2$})} & \textbf{\texttt{Qwen3.6} (\texttt{tok/s}) / Loss} & \textbf{\texttt{Qwen3-30B} (\texttt{tok/s}) / Loss} & \textbf{Engineering Role \& Quantitative Finding} \\
+\midrule
+\textbf{\texttt{ra\_prism\_v5\_ctrl} (Yosys 0.71)} & \texttt{106} LTP / \texttt{2,351} DFF / \texttt{1.908\,ns} & \texttt{190.4k\,GE} / \texttt{0.1294\,mm$^2$} (OpenSTA) & \textbf{\texttt{1,340.17}} (\texttt{0.00\%}) & \textbf{\texttt{1,025.81}} (\texttt{0.00\%}) & 3 cyc = \texttt{12.0\,ns @ 250\,MHz} deterministic HW core \\
+\textbf{\texttt{gdn\_rankk\_commit\_v5} (1-Slice)} & \texttt{64} LTP (\texttt{MAC16: 54}) / \texttt{247} DFF & \texttt{126.8k\,GE} (64-sl \texttt{7.70M}) / \textbf{\texttt{4.5536\,mm$^2$}} & Coupled state engine & \texttt{0.000} (Pure Attn) & OpenSTA \texttt{4.5536\,mm$^2$ / 0.875\,W} VCD signoff \\
+\midrule
+On-Die Embedded Microcode \texttt{RA-PRISM} (\texttt{0.5\,$\mu$s}) & \texttt{0.50\,$\mu$s} on-die SW latency & Needs scalar core (\texttt{$\sim$0.5{\normalfont--}1\,mm$^2$}) & \texttt{1,339.97} (\texttt{-0.015\%}) & \texttt{1,025.69} (\texttt{-0.012\%}) & Sub-0.02\% gap under identical algorithm \\
+On-Die Embedded Microcode \texttt{RA-PRISM} (\texttt{2.0 / 15.0\,$\mu$s}) & \texttt{2.00} / \texttt{15.00\,$\mu$s} on-die latency & Same on-die placement & \texttt{1,339.36} / \texttt{1,334.10} (\texttt{-0.06\%/-0.45\%}) & \texttt{1,025.32} / \texttt{1,022.17} (\texttt{-0.05\%/-0.35\%}) & Confirms primary gain is \textbf{on-die placement} \\
+On-Die RISC-V \texttt{Fine-PRISM} (\texttt{0.5 / 15.0\,$\mu$s}) & \texttt{0.50} / \texttt{15.00\,$\mu$s} (no bank depth) & Lacks live Po2 queue feedback & \texttt{1,331.83} / \texttt{1,325.84} (\texttt{-0.62\%/-1.07\%}) & \texttt{1,024.35} / \texttt{1,020.80} (\texttt{-0.14\%/-0.49\%}) & Bank-blind cost model adds \texttt{$\sim$0.6\%{\normalfont--}1.1\%} loss \\
+Host-PCIe Synchronization (\texttt{8\% / 15\%}) & Round-trip sync tax \texttt{8\% / 15\%} & Off-chip Host DMA handshake & \texttt{1,233.37} / \texttt{1,158.29} (\textbf{\texttt{-7.97\%/-13.57\%}}) & \texttt{948.59} / \texttt{890.85} (\textbf{\texttt{-7.53\%/-13.16\%}}) & PCIe host round-trip severely degrades throughput \\
+Heavy Host-PCIe Synchronization (\texttt{25\% / 40\%}) & Round-trip sync tax \texttt{25\% / 40\%} & Multi-device SW barrier tax & \texttt{1,065.63} / \texttt{951.46} (\textbf{\texttt{-20.49\%/-29.01\%}}) & \texttt{819.58} / \texttt{731.77} (\textbf{\texttt{-20.10\%/-28.66\%}}) & Primary motivation for on-die control integration \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{\texttt{uQ8.8} vs.\ \texttt{uQ8.16} Truncation Deadzone Trajectories (\texttt{lr\_shift=10}) and Single-Slice \texttt{gdn\_rankk\_commit\_v5} Closed-Loop \texttt{Q7} Fixed-Point Error Bounds ($N=100$ Random Trials)}
+\label{tab:uq816_q7_bounds}
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccc|cccc}
+\toprule
+\textbf{Online Dual Iteration (\texttt{lr\_shift=10})} & \textbf{\texttt{uQ8.8} $\lambda_{q8}$} & \textbf{\texttt{uQ8.16} $\lambda_{q8}$} & \textbf{FP64 Exact $\lambda_{q8}$} & \textbf{Accepted Prefix $k_{\mathrm{acc}}$} & \textbf{Physical Passes} & \textbf{Single-Slice \texttt{Q7} Max Error (LSB)} & \textbf{Mean \texttt{Q7} Error (LSB)} \\
+\midrule
+\texttt{Step 1} (Initial seed) & \texttt{103} & \texttt{103} & \texttt{103.99} & $k = 1$ / $k = 4$ & \texttt{1} / \texttt{1} Pass & \texttt{2} / \texttt{5} LSB & \texttt{0.9756} / \texttt{2.3694} \\
+\texttt{Step 10} / \texttt{Step 50} & \texttt{103} / \texttt{103} (\textbf{stalled}) & \texttt{112} / \texttt{142} & \texttt{112.52} / \texttt{142.48} & $k = 8$ (Full 1-pass window) & \texttt{1} Pass & \textbf{\texttt{8} LSB} & \texttt{4.2475} \\
+\texttt{Step 100} / \texttt{Step 200} & \texttt{103} / \texttt{103} (\textbf{stalled}) & \texttt{166} / \texttt{190} & \texttt{166.65} / \texttt{190.50} & $k = 9$ / $k = 12$ & \texttt{2} / \texttt{2} Passes & \texttt{8} / \texttt{11} LSB & \texttt{4.7394} / \texttt{6.1675} \\
+\texttt{Step 300} / \textbf{\texttt{Step 400}} & \texttt{103} / \textbf{\texttt{103}} (deadzone) & \texttt{199} / \textbf{\texttt{203}} (converged) & \texttt{199.44} / \textbf{\texttt{202.79}} (\texttt{204.8} asymp.) & $k = 16$ (Max 2-pass window) & \texttt{2} Passes & \textbf{\texttt{14} LSB} & \texttt{7.8925} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+In \texttt{yowasp-yosys 0.71} and OpenSTA 28\,nm signoff (Tables~\ref{tab:yosys_ctrl_comp}--\ref{tab:uq816_q7_bounds}), \texttt{ra\_prism\_v5\_ctrl} spans \textbf{\texttt{106} logic levels} (\texttt{1.908\,ns}, \texttt{2,351} DFFs, \texttt{190.4k\,GE}, \textbf{\texttt{0.1294\,mm$^2$}} = \texttt{0.065\%} of die), while 1-slice \texttt{gdn\_rankk\_commit\_v5} spans \texttt{64} levels (\texttt{247} DFFs, \texttt{126.8k\,GE}, \texttt{4.5536\,mm$^2$} for 64 slices) with single-slice closed-loop \texttt{Q7} error bounded to \texttt{$\le 14$\,LSB} ($N=100$, complementing the 30-layer \texttt{Block-32 E8M0} audit in Table~\ref{tab:gdn_fidelity}). Crucially, Table~\ref{tab:yosys_ctrl_comp} shows that \textbf{eliminating Host-PCIe round-trip synchronization avoids \texttt{7.5\%{\normalfont--}29.0\%} throughput loss} (\texttt{1,158.29\,tok/s} at \texttt{15\%} sync tax). Once placed on die, an embedded RISC-V core executing \texttt{RA-PRISM} (\texttt{0.5{\normalfont--}15.0\,$\mu$s}) trails \texttt{12.0\,ns} dedicated RTL by \textbf{\texttt{<0.5\%}} (\texttt{0.015\%{\normalfont--}0.453\%} on \texttt{Qwen3.6}, \texttt{0.012\%{\normalfont--}0.354\%} on \texttt{Qwen3-30B}, or \texttt{0.62\%{\normalfont--}1.07\%} for bank-blind \texttt{Fine-PRISM}). Dedicated RTL is thus motivated by encapsulating bit-slice bank arbitration and GDN sequencing in \texttt{0.1294\,mm$^2$ / 12.3\,mW} without an instruction-cached scalar processor.
+
+\subsection{Coupled Real-Model Traces and Fair Baseline Spectrum}
+\label{subsec:methodology}
+
+Our cycle-accurate simulator replays native BF16 greedy forward traces across \texttt{GSM8K}, \texttt{HumanEval}, \texttt{MATH500}, and \texttt{Spec-Bench}~\cite{ref54_xia2024specbench,ref55_chen2021humaneval,ref56_cobbe2021gsm8k,ref57_lightman2023math500}: \texttt{17,037} accepted tokens (\texttt{3,860} rounds) on \texttt{Qwen3.6-35B-A3B + DFlash-6L} and \textbf{\texttt{16,514}} tokens (\texttt{3,817} rounds) on \texttt{Qwen3-30B-A3B + DFlash2-5L}. Every trace is split \texttt{50\%/50\%} into calibration (used for DSATUR, \texttt{Po2}, and PAVA) and unseen evaluation (used for all reported metrics and 51-seed paired bootstrap \texttt{95\%} CIs). All baselines share identical physical contracts: \texttt{B1: AR (Static-W1)}, \texttt{B1+: AR-Fair-SameHW} (granted the full \texttt{18\,MiB} hot pool + \texttt{24\,MiB} state/KV SRAM), \texttt{28nm-12.5MiB-Stress}, \texttt{B3: AccelCIM-LRU}~\cite{ref07_xue2026accelcim}, upgraded \texttt{B4a/B4a++: Static-W8-Strong}, exhaustive oracle \texttt{B4*: Static-W*} ($W^*=3$ on \texttt{Qwen3.6}, $W^*=4$ on \texttt{Qwen3-30B}), \texttt{B4b: Static-W16-Strong}, \texttt{B5: AdaEDL-Strong}~\cite{ref31_agrawal2024adaedl}, \texttt{B6: EVICT-Thresh}~\cite{ref32_pan2026evict}, \texttt{B7: Fine-PRISM-8T}~\cite{ref30_wang2026prism}, \texttt{DSpark}~\cite{ref33_cheng2026dspark}, and \texttt{28nm-32MiB-DB256}.
+
+% ==========================================================================
+% SECTION VII: END-TO-END EVALUATION, ISO-AREA TRADE-OFFS, AND SIGNOFF
+% ==========================================================================
+\section{End-to-End Evaluation, Iso-Area Trade-Offs, and Physical Signoff}
+\label{sec:eval}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.45\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_main_e2e_3models_pareto.pdf}
+\caption{End-to-end throughput vs.\ \texttt{tok/J} Pareto frontier on \texttt{Qwen3.6-35B} and \texttt{Qwen3-30B} (100\% lossless, Model Projections).}
+\label{fig:main_pareto}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.53\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_waterfall_16step_and_workload_widths.pdf}
+\caption{16-step evolution waterfall on \texttt{Qwen3.6-35B} and per-workload dynamic width distributions across \texttt{Latency/EDP/Energy} modes.}
+\label{fig:waterfall}
+\end{minipage}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Main End-to-End Evaluation: Throughput, Energy per Token, Energy Efficiency, Average Power, and Die Area Under Unified 28\,nm/7\,nm Physical Calibration (100\% Routing- and Token-Lossless, \texttt{tiebreak\_eps = 0.0}, Model Projections)}
+\label{tab:main_e2e}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Evaluated System / Baseline} & \textbf{\texttt{Qwen3.6} (\texttt{tok/s})} & \textbf{\texttt{Q36} (\texttt{mJ/tok} / \texttt{tok/J})} & \textbf{\texttt{Q36} Power / Area (\texttt{W} / \texttt{mm$^2$})} & \textbf{\texttt{Q36} vs.\ \texttt{AR-Fair}} & \textbf{\texttt{Qwen3-30B} (\texttt{tok/s})} & \textbf{\texttt{Q30} (\texttt{mJ/tok} / \texttt{tok/J})} & \textbf{\texttt{Q30} Area (\texttt{mm$^2$})} \\
+\midrule
+\texttt{B1: AR (Static-W1)} & \texttt{857.63} & \texttt{23.022} / \texttt{43.44} & \texttt{19.74} / \texttt{23.41} & \texttt{0.816$\times$} & \texttt{451.68} & \texttt{25.149} / \texttt{39.76} & \texttt{23.41} \\
+\texttt{B1+: AR-Fair-SameHW} & \texttt{1,051.34} & \texttt{22.677} / \texttt{44.10} & \texttt{23.84} / \texttt{179.11} & \texttt{1.000$\times$} & \texttt{556.31} & \texttt{24.431} / \texttt{40.93} & \texttt{179.11} \\
+\texttt{28nm-12.5MiB-Stress} & \texttt{617.86} & \texttt{12.970} / \texttt{77.10} & \texttt{8.01} / \texttt{172.89} & \texttt{0.588$\times$} & \texttt{632.29} & \texttt{14.450} / \texttt{69.21} & \texttt{158.74} \\
+\texttt{B3: AccelCIM-LRU}~\cite{ref07_xue2026accelcim} & \texttt{28.47} & \texttt{52.830} / \texttt{18.93} & \texttt{1.50} / \texttt{109.39} & \texttt{0.027$\times$} & \texttt{23.12} & \texttt{66.983} / \texttt{14.93} & \texttt{109.39} \\
+\texttt{B4a: Static-W8-Mod-Seq} & \texttt{889.62} & \texttt{13.586} / \texttt{73.60} & \texttt{12.09} / \texttt{183.63} & \texttt{0.846$\times$} & \texttt{653.79} & \texttt{16.203} / \texttt{61.72} & \texttt{183.63} \\
+\texttt{B4b: Static-W16-Strong} & \texttt{757.53} & \texttt{16.526} / \texttt{60.51} & \texttt{12.52} / \texttt{197.78} & \texttt{0.721$\times$} & \texttt{630.87} & \texttt{19.592} / \texttt{51.04} & \texttt{183.63} \\
+\texttt{B5: AdaEDL-Strong}~\cite{ref31_agrawal2024adaedl} & \texttt{794.78} & \texttt{16.180} / \texttt{61.80} & \texttt{12.86} / \texttt{197.78} & \texttt{0.756$\times$} & \texttt{697.08} & \texttt{18.281} / \texttt{54.70} & \texttt{183.63} \\
+\texttt{B6: EVICT-Thresh}~\cite{ref32_pan2026evict} & \texttt{960.00} & \texttt{13.819} / \texttt{72.36} & \texttt{13.27} / \texttt{197.78} & \texttt{0.913$\times$} & \texttt{812.62} & \texttt{16.063} / \texttt{62.25} & \texttt{183.63} \\
+\texttt{B4a++: Static-W8-Strong} & \texttt{1,141.61} & \texttt{13.651} / \texttt{73.26} & \texttt{15.58} / \texttt{197.78} & \texttt{1.086$\times$} & \texttt{877.25} & \texttt{16.386} / \texttt{61.03} & \texttt{183.63} \\
+\texttt{B4*: Static-W*} ($W=3/4$) & \texttt{1,221.46} & \texttt{15.657} / \texttt{63.87} & \texttt{19.12} / \texttt{197.78} & \texttt{1.162$\times$} & \texttt{872.91} & \texttt{16.506} / \texttt{60.58} & \texttt{183.63} \\
+\texttt{B7: Fine-PRISM-8T}~\cite{ref30_wang2026prism} & \texttt{1,332.03} & \texttt{12.233} / \texttt{81.75} & \texttt{16.29} / \texttt{197.78} & \texttt{1.267$\times$} & \texttt{1,024.47} & \texttt{13.723} / \texttt{72.87} & \texttt{183.63} \\
+\texttt{28nm-32MiB-DB256} & \texttt{1,164.91} & \texttt{12.162} / \texttt{82.22} & \texttt{14.17} / \texttt{261.13} & \texttt{1.108$\times$} & \texttt{955.64} & \texttt{13.837} / \texttt{72.27} & \texttt{246.98} \\
+\textbf{\texttt{ResiSpec-Lat (FP8-Async)}} & \textbf{\texttt{1,340.17}} & \textbf{\texttt{12.193} / \texttt{82.01}} & \textbf{\texttt{16.34} / \texttt{197.78}} & \textbf{\texttt{1.275$\times$}} & \textbf{\texttt{1,025.81}} & \textbf{\texttt{13.786} / \texttt{72.54}} & \textbf{\texttt{183.63}} \\
+\texttt{ResiSpec-EDP (FP8-Async)} & \texttt{1,321.07} & \texttt{12.039} / \texttt{83.06} & \texttt{15.90} / \texttt{197.78} & \texttt{1.257$\times$} & \texttt{1,020.11} & \texttt{13.780} / \texttt{72.57} & \texttt{183.63} \\
+\texttt{ResiSpec-Eng (FP8-Async)} & \texttt{1,260.27} & \textbf{\texttt{11.925} / \texttt{83.86}} & \texttt{15.03} / \texttt{197.78} & \texttt{1.199$\times$} & \texttt{975.01} & \textbf{\texttt{13.539} / \texttt{73.86}} & \texttt{183.63} \\
+\texttt{ResiSpec-MXFP6 (1024L)} & \texttt{1,343.22} & \texttt{12.193} / \texttt{82.02} & \texttt{16.38} / \texttt{197.99} & \texttt{1.278$\times$} & \texttt{N/A} (No GDN) & \texttt{N/A} & \texttt{N/A} \\
+\texttt{7nm-320MiB-Scale} & \textbf{\texttt{1,468.03}} & \textbf{\texttt{11.159} / \texttt{89.61}} & \texttt{16.38} / \texttt{546.29} & \textbf{\texttt{1.396$\times$}} & \textbf{\texttt{1,084.20}} & \textbf{\texttt{12.933} / \texttt{77.32}} & \texttt{543.53} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{100\%-Lossless Main Results Across Both MoE Backbones}
+\label{subsec:main_results}
+
+Fig.~\ref{fig:main_pareto} and Table~\ref{tab:main_e2e} report 100\% routing- and token-lossless (\texttt{tiebreak\_eps = 0.0}) end-to-end performance. On \textbf{\texttt{Qwen3.6-35B-A3B + DFlash-6L}}, \texttt{ResiSpec-Lat (FP8-Async)} achieves \textbf{\texttt{1,340.17\,tok/s}} (\texttt{GSM8K}: \texttt{1,382.42}, \texttt{HumanEval}: \texttt{1,706.51}, \texttt{MATH500}: \texttt{1,344.51}, \texttt{Spec-Bench}: \texttt{1,058.79\,tok/s}) at \textbf{\texttt{12.193\,mJ/tok}} (\textbf{\texttt{82.01\,tok/J}}, \texttt{1.148\,TOPS/W}, \textbf{\texttt{16.34\,W}}) on \textbf{\texttt{197.78\,mm$^2$}}. This delivers a \textbf{\texttt{1.5627$\times$} [\texttt{1.4963, 1.6281}]} speedup (\texttt{-47.04\%} energy) over \texttt{AR-Base} (\texttt{857.63\,tok/s}), \textbf{\texttt{1.2747$\times$} [\texttt{1.2254, 1.3248}]} (\texttt{-46.23\%} energy, \texttt{-7.50\,W} power) over \texttt{AR-Fair-SameHW} (\texttt{1,051.34\,tok/s}, \texttt{23.84\,W}), \textbf{\texttt{1.1739$\times$} [\texttt{1.1247, 1.2279}]} over \texttt{Static-W8-Strong} (\texttt{1,141.61}), and \textbf{\texttt{1.0972$\times$} [\texttt{1.0788, 1.1177}]} over oracle \texttt{Static-W*3} (\texttt{1,221.46}). Predictable code syntax (\texttt{HumanEval}) widens $W$ to \texttt{8..16} (\texttt{1,706.51\,tok/s}), whereas open dialogue (\texttt{Spec-Bench}) contracts $W$ to \texttt{2..3} (\texttt{1,058.79\,tok/s}, vs.\ \texttt{757.53\,tok/s} on congested \texttt{Static-W16}). \texttt{EDP} (\texttt{1,321.07\,tok/s}, \texttt{83.06\,tok/J}), \texttt{Energy} (\texttt{1,260.27\,tok/s}, \texttt{11.925\,mJ/tok}, \texttt{83.86\,tok/J}), and \texttt{MXFP6} (\texttt{1,343.22{\normalfont--}1,343.27\,tok/s}) extend the Pareto front. On pure-attention \textbf{\texttt{Qwen3-30B-A3B + DFlash2-5L}} (\texttt{183.63\,mm$^2$}), ResiSpec-CIM reaches \textbf{\texttt{1,025.81\,tok/s}} (\texttt{GSM8K}: \texttt{1,026.24}, \texttt{HumanEval}: \texttt{1,298.86}, \texttt{MATH500}: \texttt{1,084.12}, \texttt{Spec-Bench}: \texttt{784.70\,tok/s}) at \textbf{\texttt{13.786\,mJ/tok}} (\textbf{\texttt{72.54\,tok/J}}, \texttt{14.14\,W}), beating \texttt{AR-Base} (\texttt{451.68}), \texttt{AR-Fair} (\texttt{556.31}), \texttt{Static-W8} (\texttt{877.25}), and \texttt{Static-W*4} (\texttt{872.91}) by \textbf{\texttt{2.2711$\times$}}, \textbf{\texttt{1.8440$\times$}}, \textbf{\texttt{1.1693$\times$}}, and \textbf{\texttt{1.1752$\times$}}.
+
+\subsection{16-Step Waterfall, 16-Item Ablation, and 51-Seed Bootstrap}
+\label{subsec:waterfall_ablation}
+
+\begin{table*}[!t]
+\centering
+\caption{16-Step Cumulative Architectural Evolution Waterfall on \texttt{Qwen3.6-35B-A3B} and \texttt{Iso-Pool} Same-Substrate Comparisons (Model Projections)}
+\label{tab:waterfall}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Evolution Step / Iso-Pool Comparison} & \textbf{Incremental Architectural Mechanism} & \textbf{Throughput (\texttt{tok/s})} & \textbf{Energy (\texttt{mJ/tok})} & \textbf{Die Area (\texttt{mm$^2$})} & \textbf{Stepwise Attribution / Finding} \\
+\midrule
+\texttt{01} / \texttt{01b}: \texttt{AR-Base} $\to$ \texttt{AR-Fair-SameHW} & Grant equal \texttt{18M} hot pool + \texttt{24M} state/KV SRAM & \texttt{857.63} $\to$ \texttt{1,051.34} & \texttt{23.022} $\to$ \texttt{22.677} & \texttt{23.41} $\to$ \texttt{179.11} & Unstarved same-hardware AR reference \\
+\texttt{02} / \texttt{03}: \texttt{12.5M@64GB/s} Serial / DB & Stream \texttt{183M} draft over \texttt{64\,GB/s} bus & \texttt{617.86} / \texttt{708.09} & \texttt{12.970} / \texttt{12.909} & \texttt{172.89} & Slower than AR due to off-chip streaming wall \\
+\texttt{04} / \texttt{05}: \texttt{18M fc-CIM} + \texttt{NMP-Draft} + Probe & Pin \texttt{fc.weight}, execute draft in Tier-1 NMP & \texttt{900.52} / \texttt{900.52} & \texttt{13.683} & \texttt{109.39} & Eliminates dynamic CIM write traffic \\
+\texttt{06} / \texttt{07} / \texttt{08}: \texttt{+SeqGDN} $\to$ \texttt{RankK-S} $\to$ \texttt{RankK-A} & \texttt{24\,MiB Banked-1R1W} + \texttt{1,024L} async Rank-$k$ & \texttt{889.62} $\to$ \texttt{909.51} $\to$ \texttt{914.48} & \texttt{13.586} $\to$ \texttt{13.548} & \texttt{183.63} $\to$ \texttt{197.78} & Hides \texttt{135.7\,$\mu$s} sequential commit stall \\
+\texttt{09} / \texttt{10}: \texttt{+Po2-25\%} $\to$ \texttt{+NormalCh-Spill2} & DSATUR coloring + Po2 shadow + 2-way DDR spill & \texttt{1,068.48} $\to$ \texttt{1,141.61} & \texttt{13.496} $\to$ \texttt{13.651} & \texttt{197.78} & Cuts peak NMP bank queue depth by \texttt{22.25\%} \\
+\texttt{11} / \textbf{\texttt{12}: \texttt{+uQ8.8} $\to$ \texttt{+uQ8.16} (Primary)} & \texttt{24-bit} zero-deadzone Dinkelbach HW width ctrl & \texttt{1,335.40} $\to$ \textbf{\texttt{1,340.17}} & \texttt{12.157} $\to$ \textbf{\texttt{12.193}} & \textbf{\texttt{197.78}} & \texttt{+17.39\%} over \texttt{B4a++} with lower energy \\
+\texttt{13} / \texttt{14} / \texttt{15}: \texttt{+MXFP6} / \texttt{32M-DB} / \texttt{7nm-320M} & \texttt{963t} KV / \texttt{256\,GB/s} DB / \texttt{7\,nm} full on-die pin & \texttt{1,343.22} / \texttt{1,164.91} / \texttt{1,468.03} & \texttt{12.193} / \texttt{12.162} / \texttt{11.159} & \texttt{198.0} / \texttt{261.1} / \texttt{546.3} & \texttt{204.8\,GB/s} write ceiling caps \texttt{DB256} \\
+\midrule
+\texttt{Iso-Pool} (\texttt{18M-CIM} / \texttt{32M-DB256} / \texttt{7nm-320M}) & \texttt{ResiSpec} vs.\ same-substrate \texttt{Static-W8} & \textbf{\texttt{1,340.17} vs.\ \texttt{1,141.61}} & \textbf{\texttt{1,164.91} vs.\ \texttt{1,026.70}} & \textbf{\texttt{1,468.03} vs.\ \texttt{1,237.00}} & Net speedups: \textbf{\texttt{+17.39\%} / \texttt{+13.46\%} / \texttt{+18.68\%}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig7_falsification_ledger_and_seed51.pdf}
+\caption{16-item single-variable ablation ledger (\texttt{L1}--\texttt{L16}) and 51-seed \texttt{50/50} holdout split stability (\texttt{100\%} win rate).}
+\label{fig:ablation_seed51}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig8_hardware_dse_sram_ctx_nmp.pdf}
+\caption{Hardware DSE: \texttt{8..320\,MiB} pool sweep, \texttt{32..512\,GB/s} streaming plateau at \texttt{204.8\,GB/s}, \texttt{1K..64K} context, and \texttt{8..24} NMP channels.}
+\label{fig:dse_sweeps}
+\end{minipage}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{16-Item Single-Variable Microarchitectural and Scheduling Ablation Ledger on \texttt{Qwen3.6-35B-A3B} (Model Projections)}
+\label{tab:ablation_16}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Ablation ID \& Single-Variable Perturbation} & \textbf{Throughput (\texttt{tok/s})} & \textbf{Ratio vs.\ Ref.\ (\texttt{95\% CI})} & \textbf{Energy (\texttt{mJ/tok})} & \textbf{Bank Depth / GDN Passes} & \textbf{Physical Cause \& Boundary Finding} \\
+\midrule
+\texttt{L1}: Static Draft Tree (\texttt{Static-Tree W=12}) & \texttt{898.62} & \texttt{0.6705$\times$ [0.6436, 0.7003]} & \texttt{19.064} & \texttt{2.785} / \texttt{1.000} & Tree branches wake excessive cold experts in 256E MoE \\
+\texttt{L2}: Confidence-Gated Pivot Tree (\texttt{Pivot-Tree W=12}) & \texttt{1,338.71} & \texttt{0.9989$\times$ [0.9971, 1.0008]} & \texttt{12.216} & \texttt{2.877} / \texttt{1.062} & Gated branches still add slight cold-expert energy tax \\
+\texttt{L3}: Remove PAVA Isotonic Probability Calibration & \texttt{1,250.41} & \texttt{0.9330$\times$ [0.9235, 0.9427]} & \texttt{12.992} & \texttt{3.191} / \texttt{1.058} & Non-monotonic acceptance estimates mis-select wide $W$ \\
+\texttt{L4}: Disable Hot-Expert Entropy Weight (\texttt{alpha=0.0}) & \texttt{1,340.17} & \texttt{1.0000$\times$ [1.0000, 1.0000]} & \texttt{12.193} & \texttt{2.878} / \texttt{1.064} & \texttt{18\,MiB} pins \texttt{fc+L0} with zero hot-expert contention \\
+\texttt{L5}: \texttt{AccelCIM-LRU} Dynamic Expert Replacement & \texttt{35.45} & \texttt{0.0265$\times$ [0.0259, 0.0270]} & \texttt{43.853} & \texttt{1.000} / \texttt{1.064} & Per-round HBM-to-CIM cold-expert writes stall bus \\
+\texttt{L6}: Replace \texttt{uQ8.16} with \texttt{16-bit uQ8.8} Accumulator & \texttt{1,335.40} & \texttt{0.9964$\times$ [0.9926, 1.0003]} & \texttt{12.157} & \texttt{2.921} / \texttt{1.068} & Truncation deadzone stalls \texttt{lam\_q8=103} (ideal \texttt{204.8}) \\
+\texttt{L7}: Revert to Host-PCIe Sync (\texttt{+15\%} round-trip) & \texttt{1,136.87} & \texttt{0.8483$\times$ [0.8434, 0.8532]} & \texttt{12.500} & \texttt{2.761} / \texttt{1.037} & PCIe synchronization erases adaptive width gains \\
+\texttt{L8}: Host-Side FP64 Ideal Oracle Precision Upper Bound & \texttt{1,340.39} & \texttt{1.0002$\times$ [0.9984, 1.0022]} & \texttt{12.192} & \texttt{2.880} / \texttt{1.063} & \texttt{24-bit uQ8.16} matches FP64 within \texttt{0.016\%} \\
+\texttt{L9}: Revert GDN Rollback to Off-Chip DRAM & \texttt{1,313.50} & \texttt{0.9801$\times$ [0.9763, 0.9837]} & \texttt{12.270} & \texttt{2.906} / \texttt{0.000} & Exposes \texttt{98.3\,$\mu$s / 1,026.8\,$\mu$J} DRAM reload stall \\
+\texttt{L10}: On-Chip \texttt{24M} Sequential Replay (\texttt{No Rank-k}) & \texttt{1,286.19} & \texttt{0.9597$\times$ [0.9565, 0.9627]} & \texttt{12.228} & \texttt{2.867} / \texttt{4.417} & \texttt{4.4168} mean RMW passes expose \texttt{135.7\,$\mu$s} stall \\
+\texttt{L11}: Dual-Bank \texttt{32.87\,MiB} Sync Commit (No Overlap) & \texttt{1,322.67} & \texttt{0.9869$\times$ [0.9838, 0.9898]} & \texttt{12.220} & \texttt{2.892} / \texttt{0.301} & Costs \texttt{+30.7\,mm$^2$} and loses hybrid KV + draft overlap \\
+\texttt{L12}: Enable \texttt{MXFP6} State Compression (\texttt{963\,tok} KV) & \texttt{1,343.22} & \texttt{1.0023$\times$ [0.9998, 1.0044]} & \texttt{12.193} & \texttt{2.873} / \texttt{1.070} & Expands KV (\texttt{627$\to$963}), \texttt{1024L} keeps \texttt{30.72\,$\mu$s} pass \\
+\texttt{L13}: Remove \texttt{1.0\,MiB} 4-Layer \texttt{W4A8} Routing Probe & \texttt{1,340.25} & \texttt{1.0001$\times$ [0.9953, 1.0044]} & \texttt{12.180} & \texttt{2.881} / \texttt{1.071} & Probe (\texttt{3.93\,mm$^2$}) tracks lookahead bank load \\
+\texttt{L14}: Penalized Approx.\ \texttt{TieBreak (e=0.02)} Lower Bound & \texttt{1,015.63} & \texttt{0.9169$\times$ [0.8616, 0.9716]} (\texttt{Top-12}) & \texttt{16.753} & \texttt{2.673} / \texttt{1.014} & Acceptance-loss risk justifies strict lossless quarantine \\
+\texttt{L15}: \texttt{12.5\,MiB @ 64\,GB/s} Serial Streaming Draft & \texttt{617.86} & \texttt{0.4610$\times$ [0.4466, 0.4751]} & \texttt{12.970} & \texttt{3.275} / \texttt{1.157} & External streaming bottleneck drops below \texttt{AR-Base} \\
+\texttt{L16}: \texttt{512\,GB/s} Double-Buffered Streaming (\texttt{18\,MiB}) & \texttt{1,145.07} & \texttt{0.8544$\times$ [0.8415, 0.8662]} & \texttt{12.224} & \texttt{3.009} / \texttt{1.087} & Capped by \texttt{204.8\,GB/s} bitline write ceiling \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Fig.~\ref{fig:waterfall} and Table~\ref{tab:waterfall} detail the 16-step progression to \texttt{1,340.17\,tok/s} (\texttt{1,468.03\,tok/s} at 7\,nm) and consistent \texttt{+13.46\%} to \texttt{+18.68\%} \texttt{Iso-Pool} speedups over \texttt{Static-W8}. Fig.~\ref{fig:ablation_seed51} and Table~\ref{tab:ablation_16} present 16 single-variable ablations (\texttt{L1}--\texttt{L16}) and 51 random \texttt{50/50} holdout resamplings, achieving a \texttt{100\%} win rate with speedups of \texttt{[1.1406$\times$, 1.2478$\times$]} over \texttt{Static-W8} and \texttt{[1.0717$\times$, 1.1131$\times$]} over \texttt{Static-W*3} (\texttt{[9.38\%, 14.69\%]} energy savings). Draft trees (\texttt{L1: 0.6705$\times$}, gated \texttt{L2: 0.9989$\times$}) wake excess cold experts across 16 NMP banks, dynamic reload/streaming (\texttt{L5: 0.0265$\times$}, \texttt{L15: 0.4610$\times$}, \texttt{L16: 0.8544$\times$}) hits bus and \texttt{204.8\,GB/s} bitline write walls, and removing PAVA (\texttt{L3: 0.9330$\times$}), on-die control (\texttt{L7: 0.8483$\times$}), or Rank-$k$ GDN (\texttt{L9: 0.9801$\times$}, \texttt{L10: 0.9597$\times$}) degrades throughput.
+
+\subsection{\texorpdfstring{100\% Energy Ledger and Iso-Area \texttt{All-NMP} vs.\ \texttt{18\,MiB fc-CIM}}{100\% Energy Ledger and Iso-Area All-NMP vs. 18 MiB fc-CIM}}
+\label{subsec:dse_iso_area}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.59\textwidth]{figures/fig9_area_energy_ee_breakdown.pdf}
+\caption{Calibrated 28\,nm logic-die area breakdown, static-plus-dynamic energy decomposition, average power envelope, and \texttt{tok/J} efficiency across evaluated baselines (Model Projections).}
+\label{fig:area_energy_breakdown}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{100\%-Summing Closed-Loop Energy-Power Breakdown Ledger and Physical Design-Space Parameter Sweeps (Model Projections)}
+\label{tab:energy_dse}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Energy Breakdown / DSE Sweep Axis} & \textbf{NMP Cold MoE} & \textbf{Dense + Attn} & \textbf{Draft + \texttt{lm\_head}} & \textbf{Static + DRAM Stby} & \textbf{GDN + HW Ctrl} & \textbf{Total Power / Energy} & \textbf{Sum / Throughput} \\
+\midrule
+\textbf{\texttt{Qwen3.6} Primary Energy (\texttt{mJ} / Share)} & \texttt{97,586.7} (\texttt{46.98\%}) & \texttt{70,757.7} (\texttt{34.06\%}) & \texttt{34,966.3} (\texttt{16.83\%}) & \texttt{4,164.4} (\texttt{2.00\%}) & \texttt{264.1} (\texttt{0.13\%}) & \texttt{16.341\,W} / \texttt{12.193\,mJ} & \textbf{\texttt{100.00\%}} (\texttt{1,340.17\,tok/s}) \\
+\textbf{\texttt{Qwen3-30B} Primary Energy (\texttt{mJ} / Share)} & \texttt{152,119.5} (\texttt{66.82\%}) & \texttt{48,479.2} (\texttt{21.30\%}) & \texttt{21,782.3} (\texttt{9.57\%}) & \texttt{5,273.6} (\texttt{2.32\%}) & \texttt{0.0} (\texttt{0.00\%}) & \texttt{14.141\,W} / \texttt{13.786\,mJ} & \textbf{\texttt{100.00\%}} (\texttt{1,025.81\,tok/s}) \\
+\midrule
+DSE: \texttt{8/12.5/18/32/192/320\,MiB} (\texttt{NMP-Draft}) & Pool \texttt{8 $\to$ 320M} & \texttt{0 $\to$ 123M} hot MoE & \texttt{152.5 $\to$ 1,564\,mm$^2$} & \texttt{0} stream wait & \texttt{81.7 $\to$ 89.2\,tok/J} & \texttt{16.31{\normalfont--}16.35\,W} & \texttt{1,335.5/1,337.6/1,340.2/1,345.1/1,424.9/1,454.7} \\
+DSE: \texttt{32/64/128/256/512\,GB/s} DB Stream (\texttt{18M}) & Wait \texttt{22.3s $\to$ 2.91s} & \texttt{204.8\,GB/s} write cap & Plateaus at \texttt{1,145.1} & vs.\ \texttt{NMP-Draft} & Bypasses write wall & \texttt{6.37 $\to$ 14.00\,W} (DB) & DB: \texttt{486.6/715.3/956.3/1,145.1/1,145.1} (\texttt{NMP}: \texttt{1,340.2}) \\
+DSE: \texttt{8 / 16 / 24 NMP-Ch} @ \texttt{16\,GB/s/ch} & \texttt{128 / 256 / 384\,GB/s} & Linear MoE concurrency & \texttt{+1.2\,mm$^2$/ch} logic & Channel-scaled stby & Within thermal budget & \texttt{10.01 / 16.34 / 21.60\,W} & \texttt{788.91} / \texttt{1,340.17} / \textbf{\texttt{1,777.41\,tok/s}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.488\textwidth}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig13_gdn_numerical_fidelity_and_iso_area_all_nmp.pdf}
+\caption{Live 30-layer \texttt{Qwen3.6-35B} GDN fidelity, \texttt{1K..32K} drift, and iso-area comparison of \texttt{18\,MiB fc-CIM} (\texttt{Arch\_A}) vs.\ \texttt{0\,MiB All-NMP} (\texttt{Arch\_B/D/E/F20/F24}).}
+\label{fig:fidelity_iso_area}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig14_p1_tail_stall_ctrl_sensitivity_and_batch.pdf}
+\caption{GDN tail-stall CDFs, controller latency vs.\ Host-PCIe sync, parameter uncertainty envelopes, and $B=1..8$ \texttt{15$\cdot$B\,MiB} GDN SRAM capacity wall.}
+\label{fig:sensitivity_batch}
+\end{minipage}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Iso-Area Design-Space Comparison Between \texttt{18\,MiB fc-CIM} and \texttt{0\,MiB All-NMP} Families Across \texttt{ctx = 2K / 8K / 16K / 32K} (Model Projections)}
+\label{tab:iso_area}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Model \& Architectural Point} & \textbf{Area (\texttt{mm$^2$})} & \textbf{NMP / SRAM (\texttt{ch}/\texttt{MiB})} & \textbf{\texttt{ctx=2K} (\texttt{tok/s} / vs.\ A)} & \textbf{\texttt{ctx=8K} (\texttt{tok/s})} & \textbf{\texttt{ctx=16K} (\texttt{tok/s})} & \textbf{\texttt{ctx=32K} (\texttt{tok/s})} & \textbf{Area Eff.\ (\texttt{2K tok/s/mm$^2$})} & \textbf{Eff.\ (\texttt{2K tok/J})} \\
+\midrule
+\texttt{Q36 Arch\_A}: \texttt{18M fc-CIM} & \texttt{197.78} & \texttt{16\,ch} / \texttt{24.0\,MiB} & \texttt{1,266.18} (\texttt{1.000$\times$}) & \texttt{968.47} & \texttt{745.41} & \texttt{515.73} & \texttt{6.402} & \textbf{\texttt{81.71}} \\
+\textbf{\texttt{Q36 Arch\_B}: \texttt{0M All-NMP}} & \textbf{\texttt{114.91}} (\texttt{-41.9\%}) & \texttt{16\,ch} / \texttt{24.0\,MiB} & \texttt{1,256.36} (\texttt{0.992$\times$}) & \texttt{963.13} & \texttt{740.36} & \texttt{514.54} & \textbf{\texttt{10.933} (\texttt{1.71$\times$})} & \texttt{81.09} \\
+\texttt{Q36 Arch\_C}: \texttt{18M 6T+MAC} & \texttt{174.27} & \texttt{16\,ch} / \texttt{24.0\,MiB} & \texttt{1,261.99} (\texttt{0.997$\times$}) & \texttt{966.67} & \texttt{743.63} & \texttt{515.01} & \texttt{7.242} & \texttt{81.38} \\
+\textbf{\texttt{Q36 Arch\_D}: Iso-Area \texttt{+ExpKV}} & \texttt{197.78} & \texttt{16\,ch} / \textbf{\texttt{47.92\,MiB}} & \textbf{\texttt{1,279.58} (\texttt{1.011$\times$})} & \textbf{\texttt{983.01}} & \textbf{\texttt{750.83}} & \textbf{\texttt{520.40}} & \texttt{6.470} & \texttt{81.51} \\
+\texttt{Q36 Arch\_E}: Iso-Area \texttt{+Hot6T} & \texttt{197.47} & \texttt{16\,ch} / \texttt{+25.5M} Hot & \texttt{1,263.70} (\texttt{0.998$\times$}, hit \texttt{1.67\%}) & \texttt{965.91} & \texttt{743.79} & \texttt{516.13} & \texttt{6.399} & \texttt{81.45} \\
+\texttt{Q36 Arch\_F20}: \texttt{0M All-NMP 20ch} & \texttt{120.43} & \texttt{20\,ch} / \texttt{24.0\,MiB} & \texttt{1,477.66} (\texttt{1.167$\times$}) & \texttt{1,131.68} & \texttt{876.17} & \texttt{610.33} & \textbf{\texttt{12.270} (\texttt{1.92$\times$})} & \texttt{81.26} \\
+\textbf{\texttt{Q36 Arch\_F24\_Iso}: Iso-Area \texttt{24ch}} & \texttt{197.78} & \textbf{\texttt{24\,ch} / \texttt{44.73\,MiB}} & \textbf{\texttt{1,703.00} (\texttt{1.345$\times$})} & \textbf{\texttt{1,305.56}} & \textbf{\texttt{1,015.32}} & \textbf{\texttt{708.55}} & \textbf{\texttt{8.611}} & \textbf{\texttt{81.78}} \\
+\midrule
+\texttt{Q30 Arch\_A}: \texttt{18M fc-CIM} & \texttt{183.63} & \texttt{16\,ch} / \texttt{24.0\,MiB} & \texttt{848.60} (\texttt{1.000$\times$}) & \texttt{435.68} & \texttt{271.27} & \texttt{157.39} & \texttt{4.621} & \texttt{70.20} \\
+\textbf{\texttt{Q30 Arch\_B}: \texttt{0M All-NMP}} & \textbf{\texttt{100.77}} (\texttt{-45.1\%}) & \texttt{16\,ch} / \texttt{24.0\,MiB} & \texttt{844.42} (\texttt{0.995$\times$}) & \texttt{434.11} & \texttt{270.75} & \texttt{157.03} & \textbf{\texttt{8.380} (\texttt{1.81$\times$})} & \texttt{69.76} \\
+\textbf{\texttt{Q30 Arch\_D}: Iso-Area \texttt{+ExpKV}} & \texttt{183.63} & \texttt{16\,ch} / \textbf{\texttt{50.79\,MiB}} & \textbf{\texttt{863.45} (\texttt{1.018$\times$})} & \textbf{\texttt{438.09}} & \textbf{\texttt{271.73}} & \textbf{\texttt{157.69}} & \texttt{4.702} & \texttt{70.55} \\
+\textbf{\texttt{Q30 Arch\_F24\_Iso}: Iso-Area \texttt{24ch}} & \texttt{183.63} & \textbf{\texttt{24\,ch} / \texttt{47.22\,MiB}} & \textbf{\texttt{1,096.78} (\texttt{1.293$\times$})} & \textbf{\texttt{582.14}} & \textbf{\texttt{366.17}} & \textbf{\texttt{214.97}} & \textbf{\texttt{5.973}} & \textbf{\texttt{70.60}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Figs.~\ref{fig:dse_sweeps} and \ref{fig:area_energy_breakdown} and Table~\ref{tab:energy_dse} close our \textbf{100\%-summing energy-power ledger}. Across \texttt{Qwen3.6} (\texttt{207,739.13\,mJ} total, \texttt{16.3413\,W}, \texttt{12.1934\,mJ/tok}), NMP cold experts consume \textbf{\texttt{46.98\%} (\texttt{7.676\,W})}, dense/attention backbone \textbf{\texttt{34.06\%} (\texttt{5.566\,W})}, draft+\texttt{lm\_head} \textbf{\texttt{16.83\%} (\texttt{2.751\,W})}, static leakage+\texttt{300\,mW} DRAM standby \textbf{\texttt{2.00\%} (\texttt{0.328\,W})}, Rank-$k$ GDN \textbf{\texttt{0.13\%} (\texttt{0.021\,W})}, and \texttt{ra\_prism\_v5\_ctrl} \texttt{0.00154\,mJ} (\texttt{<0.001\%}), summing to \textbf{\texttt{100.00\%}} (\texttt{Qwen3-30B}: \texttt{66.82\% + 21.30\% + 9.57\% + 2.32\% = 100.00\%} at \texttt{14.1413\,W}).
+
+In our \textbf{iso-area comparison} (Fig.~\ref{fig:fidelity_iso_area}(c)--(d), Table~\ref{tab:iso_area}), removing \texttt{18\,MiB fc-CIM} in favor of \textbf{\texttt{0\,MiB All-NMP} (\texttt{Arch\_B})} cuts logic die area by \textbf{\texttt{41.9\%}} (\texttt{197.78 $\to$ 114.91\,mm$^2$}) on \texttt{Qwen3.6} and \textbf{\texttt{45.1\%}} (\texttt{183.63 $\to$ 100.77\,mm$^2$}) on \texttt{Qwen3-30B} while retaining \textbf{\texttt{99.22\%{\normalfont--}99.77\%}} throughput (\texttt{1.708$\times$} and \texttt{1.813$\times$} higher \texttt{tok/s/mm$^2$}, with \texttt{6T+MAC} \texttt{Arch\_C} in between at \texttt{174.27\,mm$^2$}). Reinvesting the saved \texttt{82.9\,mm$^2$} into \texttt{25.5\,MiB} 6T hot-expert cache (\texttt{Arch\_E}) hits only \texttt{1.67\%}/\texttt{0.97\%} (\texttt{0.998$\times$}), whereas expanding State/KV SRAM to \texttt{47.92/50.79\,MiB} (\textbf{\texttt{Arch\_D}}) beats \texttt{Arch\_A} at all contexts (\texttt{+0.17\%..+1.75\%}), and funding \texttt{20{\normalfont--}24} NMP channels + \texttt{44.7{\normalfont--}47.2\,MiB} KV SRAM (\textbf{\texttt{Arch\_F20/F24\_Iso}}) reaches \textbf{\texttt{1,477.66{\normalfont--}1,703.00\,tok/s} (\texttt{1.167$\times${\normalfont--}1.374$\times$})} on \texttt{Qwen3.6} and \textbf{\texttt{1,096.78\,tok/s} (\texttt{1.293$\times${\normalfont--}1.366$\times$})} on \texttt{Qwen3-30B}. Thus, ResiSpec-CIM's core performance gain comes from co-designing in-place NMP drafting, \texttt{Po2+Spill2}, async Rank-$k$ GDN, and \texttt{RA-PRISM} control: \texttt{Arch\_D} is preferred when bonding pitch fixes 16 NMP channels, whereas \texttt{0\,MiB All-NMP} (\texttt{Arch\_B/F20/F24\_Iso}) dominates when minimizing die area or scaling vertical channels.
+
+\subsection{\texorpdfstring{Parameter Uncertainty and Multi-Batch \texttt{15$\cdot$B\,MiB} Capacity Wall}{Parameter Uncertainty and Multi-Batch 15*B MiB Capacity Wall}}
+\label{subsec:sensitivity}
+
+\begin{table*}[!t]
+\centering
+\caption{Physical Parameter Sensitivity Bounds and Multi-Batch $B = 1..8$ GDN SRAM Capacity-Wall Audit (Model Projections)}
+\label{tab:sensitivity_batch}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Sensitivity Axis / Batch Size $B$} & \textbf{Parameter Range / State Demand \& Spill} & \textbf{\texttt{Qwen3.6} Throughput (\texttt{tok/s})} & \textbf{vs.\ \texttt{W8} / Die Area (\texttt{mm$^2$})} & \textbf{Eff.\ (\texttt{tok/J}) / Per-User Metric} & \textbf{Unconstrained \texttt{Scaled SRAM} Comparison} \\
+\midrule
+Macro Array Density (\texttt{0.8$\times$/1.0$\times$/1.2$\times$/1.3$\times$}) & Die area \texttt{163.95 / 197.78 / 231.60 / 248.52} & \texttt{1,340.17\,tok/s} (invariant) & \texttt{8.174/6.776/5.787/5.393} (\texttt{tps/mm$^2$}) & \texttt{82.01\,tok/J} & Density scaling preserves throughput rank \\
+NMP Channel BW (\texttt{12.8/16.0/19.2/20.8\,GB/s}) & Aggregate \texttt{204.8 / 256.0 / 307.2 / 332.8\,GB/s} & \texttt{1,285.1/1,340.2/1,387.6/1,411.3} & \textbf{\texttt{1.204$\times$/1.174$\times$/1.197$\times$/1.209$\times$}} & \texttt{82.19/82.01/80.66/80.54} & Sustains \texttt{+17\%{\normalfont--}21\%} gain across all BWs \\
+PVT Process Corners (\texttt{SS / TT / FF}) & \texttt{187.5/250.0/312.5\,MHz} (\texttt{1.25/1.0/0.75$\times$} leak.) & \texttt{1,340.171/1,340.172/1,340.173} & \texttt{197.78\,mm$^2$} & \texttt{12.199/12.193/12.188\,mJ/tok} & Corner variation alters metrics by \texttt{<0.09\%} \\
+\midrule
+Batch \textbf{\texttt{B = 1}} (\texttt{Q36} / \texttt{Q30}) & \texttt{Q36}: \texttt{15.0\,MiB} (\texttt{0.00\,MiB} state spill) & \texttt{1,372.96} (\texttt{Q30}: \texttt{1,008.40}) & \texttt{197.78} (\texttt{Q30}: \texttt{183.63}) & \texttt{85.68\,tok/J} (\texttt{0.728\,ms TPOT}) & Identical to \texttt{Scaled SRAM} (\texttt{1,372.96}) \\
+Batch \textbf{\texttt{B = 2}} (\texttt{Q36} / \texttt{Q30}) & \texttt{Q36} FP8 needs \texttt{30M} (\textbf{spills \texttt{8.87M}} / MX \texttt{2.31M}) & \texttt{1,473.76} (MX \texttt{1,518.9} / \texttt{Q30} \texttt{1,228.4}) & \texttt{197.78} (Scaled \texttt{239.35}) & \texttt{112.00\,tok/J} (\texttt{736.9\,tok/s/user}) & Unspilled \texttt{Scaled} hits \texttt{1,535.39} (\texttt{+4.2\%}) \\
+Batch \textbf{\texttt{B = 4}} (\texttt{Q36} / \texttt{Q30}) & \texttt{Q36} FP8 needs \texttt{60M} (\textbf{spills \texttt{38.87M}} / MX \texttt{25.75M}) & \texttt{1,675.92} (MX \texttt{1,734.5} / \texttt{Q30} \texttt{1,465.3}) & \texttt{197.78} (Scaled \texttt{364.08}) & \texttt{139.28\,tok/J} (\texttt{419.0\,tok/s/user}) & Unspilled \texttt{Scaled} hits \texttt{1,862.13} (\texttt{+11.1\%}) \\
+Batch \textbf{\texttt{B = 8}} (\texttt{Q36} / \texttt{Q30}) & \texttt{Q36} FP8 needs \texttt{120M} (\textbf{spills \texttt{98.87M}} / MX \texttt{72.62M}) & \texttt{2,008.94} (MX \texttt{2,093.7} / \texttt{Q30} \texttt{1,716.2}) & \texttt{197.78} (Scaled \texttt{613.53}) & \texttt{190.03\,tok/J} (\texttt{3.98\,ms TPOT}) & Unspilled \texttt{Scaled} hits \texttt{2,370.28} (\texttt{+18.0\%}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+In Fig.~\ref{fig:sensitivity_batch}(c)--(d) and Table~\ref{tab:sensitivity_batch}, scaling macro densities $0.8\times..1.3\times$ shifts die area across \texttt{163.95..248.52\,mm$^2$}, sweeping NMP bandwidth across \texttt{12.8..20.8\,GB/s/ch} yields \texttt{1,285.09..1,411.32\,tok/s} while maintaining a \textbf{\texttt{1.174$\times${\normalfont--}1.209$\times$} speedup over \texttt{Static-W8}}, and \texttt{SS/TT/FF} PVT corners perturb throughput/energy by \textbf{\texttt{<0.09\%}}. Across concurrent batches $B=1..8$, each request requires \texttt{15.00\,MiB} FP8 (\texttt{11.72\,MiB} \texttt{MXFP6}) GDN state against \texttt{21.13\,MiB} usable SRAM (after Delta-Log), spilling \texttt{8.87 / 38.87 / 98.87\,MiB} at $B=2,4,8$ (\texttt{2.31 / 25.75 / 72.62\,MiB} in \texttt{MXFP6}). Shared cold-expert reuse (\texttt{34.6 $\to$ 114.6} unique experts/layer) lifts \texttt{Qwen3.6} to \textbf{\texttt{2,008.94\,tok/s}} (\texttt{190.03\,tok/J}, \texttt{3.98\,ms} TPOT) at $B=8$, yet DRAM state spill widens the deficit below unspilled \texttt{Scaled SRAM} (\texttt{2,370.28\,tok/s}, \texttt{613.53\,mm$^2$}) from \texttt{4.2\%} ($B=2$) to \textbf{\texttt{15.2\%}} ($B=8$), confirming that \texttt{24\,MiB} SRAM targets $B=1..2$ edge inference (whereas state-free \texttt{Qwen3-30B} scales spill-free from \texttt{1,008.40} to \texttt{1,716.17\,tok/s}).
+
+\subsection{\texorpdfstring{Quarantined Optional Lossy Extension: \texttt{BankTieBreak}}{Quarantined Optional Lossy Extension: BankTieBreak}}
+\label{subsec:quarantined}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig10_quarantined_pillar_b_pareto.pdf}
+\caption{Quarantined optional lossy \texttt{BankTieBreak}: \texttt{Top-12} trace optimistic/penalized dual bounds and live BF16 forward-hook audit vs.\ \texttt{Naive-TailDrop}.}
+\label{fig:quarantined}
+\end{figure}
+
+\begin{table*}[!t]
+\centering
+\caption{Quarantined Optional Lossy Extension (\texttt{BankTieBreak}): Live BF16 Forward-Hook Audit vs.\ \texttt{Naive-TailDrop} Control and \texttt{Top-12} Trace Dual Bounds}
+\label{tab:quarantined}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Model \& Routing Arm (Live BF16 Hook / Trace Bounds)} & \textbf{Top-1 Greedy Match (\%)} & \textbf{Mean KL / $\Delta$PPL} & \textbf{Bank Depth Cut (\%) / Swap (\%)} & \textbf{Optimistic \texttt{tok/s} (\texttt{e=0.02})} & \textbf{Penalized Lower-Bound \texttt{tok/s}} \\
+\midrule
+\texttt{Qwen3.6} \texttt{Exact Top-8} / \texttt{Naive-TailDrop} Control & \texttt{100.00\%} / \texttt{98.965\%} & \texttt{0.0000} / \texttt{0.00395} (\texttt{+0.0037} PPL) & \texttt{0.00\%} / \textbf{\texttt{-1.02\%}} (degrades) & \texttt{1,107.68} (\texttt{exact}) & \texttt{N/A} (negative control) \\
+\textbf{\texttt{Qwen3.6} \texttt{BankTieBreak (e=0.012 / 0.025)}} & \texttt{98.805\%} / \textbf{\texttt{98.845\%}} & \texttt{0.00434} / \textbf{\texttt{0.00411}} (\texttt{+0.0031} PPL) & \textbf{\texttt{+13.03\%} / \texttt{+13.09\%}} (\texttt{3.61\%}) & \texttt{1,116.51} (\texttt{1.008$\times$}) & \texttt{1,015.63} (\texttt{0.917$\times$}) \\
+\midrule
+\texttt{Qwen3-30B} \texttt{Exact Top-8} / \texttt{Naive-TailDrop} Control & \texttt{100.00\%} / \texttt{98.271\%} & \texttt{0.0000} / \texttt{0.00678} (\texttt{+0.0126} PPL) & \texttt{0.00\%} / \textbf{\texttt{-1.21\%}} (degrades) & \texttt{868.29} (\texttt{exact}) & \texttt{N/A} (negative control) \\
+\textbf{\texttt{Qwen3-30B} \texttt{BankTieBreak (e=0.012 / 0.025)}} & \texttt{98.673\%} / \textbf{\texttt{98.392\%}} & \texttt{0.00585} / \textbf{\texttt{0.00545}} (\texttt{-0.0177} PPL) & \textbf{\texttt{+9.93\%} / \texttt{+10.03\%}} (\texttt{2.81\%}) & \texttt{873.27} (\texttt{1.006$\times$}) & \texttt{826.62} (\texttt{0.952$\times$}) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Isolated strictly to this subsection, Fig.~\ref{fig:quarantined}, and Table~\ref{tab:quarantined} (\texttt{tiebreak\_eps = 0.0} everywhere else), \texttt{BankTieBreak} swaps the 8th-ranked expert for a runner-up within gating margin $\epsilon$ on a shallower bank. Live BF16 forward hooks ($\epsilon=0.025$) retain \texttt{98.845\%} Top-1 match (\texttt{0.00411} KL, \texttt{+0.0031} PPL) with a \textbf{\texttt{13.09\%}} $W=16$ bank-depth cut on \texttt{Qwen3.6} (vs.\ \texttt{-1.02\%} degradation under equal-budget \texttt{Naive-TailDrop}), and \texttt{98.392\%} Top-1 match (\texttt{10.03\%} depth cut) on \texttt{Qwen3-30B}. Yet \texttt{Top-12} trace bounds show only \texttt{+0.6\%{\normalfont--}0.8\%} optimistic gain versus a \texttt{0.917$\times${\normalfont--}0.952$\times$} slowdown once \texttt{1.15\%{\normalfont--}1.61\%} Top-1 flips truncate speculative prefixes, validating our 100\% lossless primary design.
+
+\subsection{Four-Tier Throughput Accounting, HIL, and GDSII/FPGA Signoff}
+\label{subsec:signoff}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.488\textwidth}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig11_soc_verilator_hil_waveforms_and_parity.pdf}
+\caption{Verilator \texttt{500\,MHz} SoC VCD waveforms, cycle-replay parity (\texttt{<1.4\%}), zero-mismatch \texttt{Icarus/Verilator} check, and live CPU BF16 \texttt{Qwen3.6-35B} HIL (\texttt{96/96 = 100.0\%}).}
+\label{fig:verilator_hil}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\textwidth}
+\centering
+\includegraphics[width=0.85\textwidth]{figures/fig12_asic_gdsii_layout_pdk_sta_and_fpga.pdf}
+\caption{Post-route \texttt{0}-DRC \texttt{NanGate45} GDSII layouts, multi-PDK (\texttt{130/45/7\,nm}) OpenSTA scaling with \texttt{28\,nm} log-interpolation, and \texttt{ECP5-85K} FPGA bitstream signoff.}
+\label{fig:gdsii_fpga}
+\end{minipage}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{Four-Tier Throughput Accounting Ledger and Live CPU BF16 \texttt{Qwen3.6-35B + DFlash-6L + Verilator RTL} Closed-Loop HIL Verification Summary}
+\label{tab:four_tier_hil}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Verification Tier / Live HIL Workload} & \textbf{Physical Wall-Clock or RTL Cycles} & \textbf{Measured or Replay Throughput} & \textbf{Model Parity / Token Exactness} & \textbf{Hardware \& Telemetry Notes} \\
+\midrule
+\textbf{Tier 1: Host BF16 CPU + Verilator HIL} & \texttt{335.32\,s} (CPU+RTL wall-clock) & \textbf{\texttt{0.2863\,tok/s}} (wall-clock measured) & \texttt{96/96} = \textbf{\texttt{100.0\%} exact parity} & Full 35B 40L PyTorch CPU + Verilator \texttt{ctypes} \\
+\quad \texttt{HIL-Prompt 1}: \texttt{HumanEval/16} (2 rounds) & \texttt{6,916,120\,cyc} (mean acc.\ \texttt{12.0}) & \texttt{1,735.08\,tok/s} (Tier-3 proj.) & \texttt{24/24} Exact + \texttt{W4A8} 0 bit-err & Hidden \texttt{31,100} / Exposed \texttt{15,580\,cyc} \\
+\quad \texttt{HIL-Prompt 2}: \texttt{GSM8K/test/59} (4 rounds) & \texttt{10,146,440\,cyc} (mean acc.\ \texttt{6.0}) & \texttt{1,182.68\,tok/s} (Tier-3 proj.) & \texttt{24/24} Exact (\texttt{0x00000000} CRC) & Hidden \texttt{62,020} / Exposed \texttt{15,460\,cyc} \\
+\quad \texttt{HIL-Prompt 3}: \texttt{MATH500/1302} (6 rounds) & \texttt{13,602,920\,cyc} (mean acc.\ \texttt{4.0}) & \texttt{882.16\,tok/s} (Tier-3 proj.) & \texttt{24/24} Exact ($W_{\mathrm{dyn}} \in [2..10]$) & Hidden \texttt{92,800} / Exposed \texttt{15,480\,cyc} \\
+\quad \texttt{HIL-Prompt 4}: \texttt{SpecBench/325} (8 rounds) & \texttt{18,042,200\,cyc} (mean acc.\ \texttt{3.0}) & \texttt{665.11\,tok/s} (Tier-3 proj.) & \texttt{24/24} Exact & Hidden \texttt{108,240} / Exposed \texttt{15,460\,cyc} \\
+\midrule
+\textbf{Tier 2: Verilator RTL Cycle Replay (856t)} & \texttt{329,101,400\,cyc} (\texttt{Q36 Ours-Lat}) & \textbf{\texttt{1,300.51\,tok/s}} (\texttt{Q30}: \texttt{1,075.26}) & \textbf{\texttt{-1.31\%}} vs.\ slice model (\texttt{+0.10\%} Q30) & \texttt{Icarus 13.0} vs.\ \texttt{Verilator 5.054}: \textbf{0 mismatch} \\
+\textbf{Tier 3: Full-System 28\,nm Model Projection} & \texttt{17,037}t (\texttt{Q36}) / \texttt{16,514}t (\texttt{Q30}) & \textbf{\texttt{1,340.17\,tok/s}} / \textbf{\texttt{1,025.81\,tok/s}} & HIL 4-prompt mean \textbf{\texttt{1,116.26\,tok/s}} & \texttt{400\,MHz} CIM / \texttt{500\,MHz} NMP / \texttt{250\,MHz} Ctrl \\
+\textbf{Tier 4: Fabricated ASIC / \texttt{ECP5-85K} FPGA} & \texttt{1.24\,MB .bit} (\texttt{156/156 DSP}) & ASIC \textbf{\texttt{N/A}} / FPGA \textbf{\texttt{16.38\,MHz}} & \texttt{799,841} stdcells (\texttt{0} DRC) & \texttt{204-pin} single-clock digital subsystem \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Multi-PDK (\texttt{130\,nm / 45\,nm / 7\,nm} OpenROAD STA + \texttt{28\,nm} Cross-PDK Log-Interpolation), \texttt{0}-DRC \texttt{NanGate45} GDSII (Pre-Route Placed vs.\ Post-Route Die Area), and \texttt{ECP5-85K} FPGA Signoff}
+\label{tab:pdk_gdsii_fpga}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\renewcommand{\arraystretch}{0.88}
+\fittable{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{RTL Module (\texttt{204-pin} Single-Clock Domain)} & \textbf{\texttt{130\,nm} STA (\texttt{MHz}/\texttt{mW})} & \textbf{\texttt{45\,nm} STA (\texttt{MHz}/\texttt{mW})} & \textbf{\texttt{7\,nm} STA (\texttt{MHz}/\texttt{mW})} & \textbf{\texttt{28\,nm} Log-Interp.\ (\texttt{MHz}/\texttt{mm$^2$}/\texttt{mW})} & \textbf{\texttt{NanGate45} GDSII (Placed $\to$ Die $\mu$m$^2$)} & \textbf{\texttt{ECP5-85K} FPGA (\texttt{LUT4}/\texttt{DSP}/\texttt{MHz})} \\
+\midrule
+\texttt{w4a8\_probe\_top8\_v5} & \texttt{153.53} / \texttt{26.6} & \texttt{636.83} / \texttt{4.50} & \texttt{849.45} / \texttt{0.60} & \texttt{685.37\,MHz} / \texttt{0.0151\,mm$^2$} / \texttt{2.70\,mW} & Integrated (\texttt{0} DRC) & \texttt{4,573} LUT / \texttt{17} DSP / \texttt{94.26\,MHz} \\
+\texttt{nmp\_po2\_spill\_arbiter\_v5} & \texttt{48.73} / \texttt{90.7} & \texttt{243.54} / \texttt{13.0} & \texttt{305.64} / \texttt{2.05} & \texttt{258.06\,MHz} / \texttt{0.0256\,mm$^2$} / \texttt{8.12\,mW} & Integrated (\texttt{0} DRC) & \texttt{7,729} LUT / \texttt{0} DSP / \texttt{16.58\,MHz} \\
+\textbf{\texttt{ra\_prism\_v5\_ctrl}} & \texttt{66.37} / \texttt{86.0} & \texttt{281.16} / \texttt{22.3} & \textbf{\texttt{405.72}} / \texttt{2.16} & \textbf{\texttt{308.72\,MHz}} / \textbf{\texttt{0.1294\,mm$^2$}} / \texttt{12.30\,mW} & Integrated (\texttt{0} DRC) & \texttt{42,376} LUT / \texttt{33} DSP / \texttt{34.41\,MHz} \\
+\textbf{\texttt{gdn\_rankk\_commit\_v5} (1-Slice)} & \texttt{241.88} / \texttt{75.2} & \textbf{\texttt{917.38}} (PnR) / \texttt{26.9} & \textbf{\texttt{1,063.36}} / \texttt{2.21} & \texttt{956.04\,MHz} / \texttt{0.0743\,mm$^2$} / \texttt{13.67\,mW} (64p \texttt{0.875W}) & Placed \texttt{149,222} $\to$ Die \textbf{\texttt{337,451}} (\texttt{0} DRC) & \texttt{3,660} LUT / \texttt{146} DSP / \texttt{148.61\,MHz} \\
+\textbf{\texttt{resispec\_soc\_top\_v5} (\texttt{204-pin})} & \texttt{48.48} / \texttt{475.0} & \textbf{\texttt{235.45}} (PnR) / \texttt{137.0} & \texttt{302.76} / \texttt{12.00} & \textbf{\texttt{258.81\,MHz}} / \texttt{0.2649\,mm$^2$} / \texttt{59.97\,mW} & Placed \texttt{529,647} $\to$ Die \textbf{\texttt{1,344,962}} (\texttt{0} DRC) & \textbf{\texttt{68,306}} LUT / \textbf{\texttt{156} DSP} / \textbf{\texttt{16.38\,MHz}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Figs.~\ref{fig:verilator_hil}--\ref{fig:gdsii_fpga} and Tables~\ref{tab:four_tier_hil}--\ref{tab:pdk_gdsii_fpga} separate four physical throughput tiers. \textbf{Tier 1 (Live Host BF16 CPU + Verilator HIL Wall-Clock):} Driving compiled \texttt{libresispec\_soc.so} (\texttt{resispec\_soc\_top\_v5.v}) via \texttt{ctypes} from live 40-layer BF16 \texttt{Qwen3.6-35B-A3B + DFlash-6L} on CPU (\texttt{CUDA\_VISIBLE\_DEVICES=""}) across 4 prompts (\textbf{\texttt{96} tokens}, 20 rounds, 70 bit-exact \texttt{W4A8} checks) takes \textbf{\texttt{335.32\,s}} (\textbf{\texttt{0.2863\,tok/s}} measured wall-clock) with \textbf{\texttt{96/96 = 100.0\%} exact token parity} and \texttt{0x00000000} SRAM CRC errors. \textbf{Tier 2 (Verilator RTL Cycle Replay):} Simulating the \texttt{500\,MHz} SoC RTL bus (\texttt{48,707,680} HIL cycles and \texttt{329,101,400} cycles over an 856-token replay with \textbf{0 mismatch} between \texttt{Icarus 13.0} and \texttt{Verilator 5.054}) yields \textbf{\texttt{1,300.51\,tok/s}} (\texttt{Qwen3.6}) and \textbf{\texttt{1,075.26\,tok/s}} (\texttt{Qwen3-30B}, within \textbf{\texttt{<1.4\%}} of the analytical slice model, capturing \texttt{100} hidden + \texttt{155} exposed PMU cycles on short-draft 2-pass commits). \textbf{Tier 3 (Full-System 28\,nm Model Projection):} Projects \textbf{\texttt{1,340.17}} and \textbf{\texttt{1,025.81\,tok/s}} (\texttt{1,116.26\,tok/s} HIL 4-prompt mean). \textbf{Tier 4 (Unfabricated ASIC vs.\ FPGA/GDSII):} Fabricated ASIC silicon is \textbf{\texttt{N/A}}, while physical digital synthesis produces a loadable \texttt{Lattice ECP5-85K} bitstream (\texttt{1,243,854\,B}, \texttt{68,306/83,640 LUT4}, \texttt{156/156 DSP}, \texttt{204/365 IO}, post-route \textbf{\texttt{16.38\,MHz}}) and \texttt{0}-DRC \texttt{NanGate45} GDSII layouts.
+
+Backend PnR signs off the \textbf{\texttt{204-pin} single-clock (\texttt{clk}) digital subsystem} across \texttt{Sky130HD 130\,nm}, \texttt{NanGate45 45\,nm}, and \texttt{ASAP7 7\,nm}, while multi-clock \texttt{250/400/500\,MHz} async CDC FIFOs are charged via cycle/energy interface contracts. In \texttt{NanGate45} (\texttt{35\%} utilization), we explicitly separate \textbf{pre-route placed standard-cell area} (\textbf{\texttt{529,647\,$\mu$m$^2$}} for \texttt{resispec\_soc\_top\_v5} and \textbf{\texttt{149,222\,$\mu$m$^2$}} for 1-slice \texttt{gdn\_rankk\_commit\_v5}) from \textbf{post-route full die area} including routing channels, CTS, PDN, and fillers (\textbf{\texttt{1,344,962.08\,$\mu$m$^2$}}, \texttt{1159.7$\times$1159.7\,$\mu$m}, \texttt{799,841} cells, \texttt{2,159,161} wires, \texttt{2,619,453} vias, \texttt{0} DRC, and \textbf{\texttt{337,450.62\,$\mu$m$^2$}}, \texttt{580.9$\times$580.9\,$\mu$m}, \texttt{215,899} cells, \texttt{0} DRC). Under VCD-driven (\texttt{$\alpha = 0.0561$}) OpenSTA cross-PDK log-interpolation to 28\,nm, \texttt{ra\_prism\_v5\_ctrl} closes at \textbf{\texttt{308.72\,MHz}} (\texttt{23.5\%} margin above \texttt{250\,MHz}) and full \texttt{204-pin} \texttt{resispec\_soc\_top\_v5} closes at \textbf{\texttt{258.81\,MHz}}.
+
+% ==========================================================================
+% SECTION VIII: RELATED WORK
+% ==========================================================================
+\section{Related Work}
+\label{sec:related}
+
+\noindent\textbf{SRAM-CIM Accelerators and Capacity Modeling.} \texttt{FPCIM}~\cite{ref01_tu2023fpcim}, \texttt{TP-DCIM}~\cite{ref02_park2024tpdcim}, \texttt{ISSCC'26 MXFP-CIM}~\cite{ref03_wang2026mxfpcim}, \texttt{OutlierCIM}~\cite{ref05_zou2025outliercim}, \texttt{SparCIM}~\cite{ref06_xu2025sparcim}, and \texttt{Time-Based 8TD}~\cite{ref16_fasolino2026time8td} optimize macro-level mixed-precision compute, while \texttt{CIM-Tuner (evacim)}~\cite{ref04_chen2026cimtuner} and \texttt{AccelCIM}~\cite{ref07_xue2026accelcim} model peripheral sharing (\texttt{SCR}) and off-chip reload dataflows. ResiSpec-CIM integrates \texttt{SCR=32} physical densities, the \texttt{204.8\,GB/s} bitline write ceiling, and \texttt{135{\normalfont--}195\,MiB} \texttt{.safetensors} block-diffusion draft weights into an iso-area analysis quantifying \texttt{fc-CIM} versus \texttt{0\,MiB All-NMP}.
+
+\noindent\textbf{3D Near-Memory Processing and MoE Scheduling.} \texttt{SpecPIM}~\cite{ref08_li2024specpim}, \texttt{H$^2$-LLM}~\cite{ref09_li2025h2llm}, \texttt{3D-TokSIM}~\cite{ref10_zhao2025toksim}, \texttt{HD-MoE}~\cite{ref11_huang2025hdmoe}, \texttt{HDA-MoE}~\cite{ref12_huang2026hdamoe}, \texttt{ELMoE-3D}~\cite{ref13_choi2027elmoe3d}, \texttt{CARDS-MoE}~\cite{ref14_yan2026cardsmoe}, \texttt{MoE-SpAc}~\cite{ref15_li2026moespac}, and PIM/chiplet systems (\texttt{Pre-gated MoE}~\cite{ref44_hwang2024pregated}, \texttt{MoNDE}~\cite{ref45_kim2024monde}, \texttt{NeuPIMs}~\cite{ref46_heo2024neupims}, \texttt{AttAcc}~\cite{ref47_park2024attacc}, \texttt{Duplex}~\cite{ref48_yun2024duplex}, \texttt{Cambricon-LLM}~\cite{ref58_yu2024cambriconllm}) target low-batch LLM/MoE memory bottlenecks. Unlike hot-cache-centric MoE designs that hit just \texttt{1.67\%} under flat 256-expert routing, ResiSpec-CIM executes cold experts and unpinned draft layers in place across 16-channel 3D-HB NMP using DSATUR coloring, zero-LUT bit-slicing, and \texttt{Po2-25\% + Normal-Ch Spill2}.
+
+\noindent\textbf{Adaptive Speculative Controllers.} Beyond speculative decoding~\cite{ref22_leviathan2023specdec,ref23_chen2023specsamp,ref24_stern2018blockwise}, \texttt{Medusa}~\cite{ref25_cai2024medusa}, \texttt{EAGLE 1{\normalfont--}3}~\cite{ref26_li2024eagle,ref27_li2024eagle2,ref28_li2025eagle3}, \texttt{Lookahead}~\cite{ref29_fu2024lookahead}, \texttt{SpecInfer}~\cite{ref43_miao2024specinfer}, and block-diffusion \texttt{DFlash}~\cite{ref20_chen2026dflash,ref21_arriola2025blockdiff}, host-side controllers (\texttt{Fine-PRISM}~\cite{ref30_wang2026prism}, \texttt{AdaEDL}~\cite{ref31_agrawal2024adaedl}, \texttt{EVICT}~\cite{ref32_pan2026evict}, \texttt{DSpark}~\cite{ref33_cheng2026dspark}, \texttt{HybridSpec}~\cite{ref34_wang2026hybridspec}, \texttt{DForkTree}~\cite{ref35_zheng2026dforktree}) rely on host entropy or FLOP proxies. ResiSpec-CIM couples live NMP bank queue depths and \texttt{W4A8} probe masks into a \texttt{12.0\,ns} on-die controller across four benchmarks~\cite{ref54_xia2024specbench,ref55_chen2021humaneval,ref56_cobbe2021gsm8k,ref57_lightman2023math500}, avoiding \texttt{7.5\%{\normalfont--}29.0\%} Host-PCIe sync loss.
+
+\noindent\textbf{Linear-Attention Rollback vs.\ \texttt{DeltaLog}.} For recurrent linear attention~\cite{ref17_yang2025gdn,ref18_yang2024gla,ref19_gu2024mamba}, \textbf{\texttt{DeltaLog}}~\cite{ref59_lin2026deltalog} uses periodic synchronous batched log flushing (\texttt{27.855\,$\mu$s} mean exposed stall, \texttt{1,330.57\,tok/s} on our \texttt{Qwen3.6} substrate). ResiSpec-CIM instead pairs a synthesizable 64-slice \texttt{1,024-lane} inverse-order polynomial merger (\texttt{9,216} muls) and \texttt{Banked-1R1W} Delta-Log FIFO with asynchronous Tier-0/Tier-1 draft overlap, cutting mean exposed stall \textbf{\texttt{40.0$\times$}} to \textbf{\texttt{0.697\,$\mu$s}} (\texttt{P50 = P95 = 0.0\,$\mu$s}) while verifying \texttt{100.0\%} 40-layer Top-1 parity under \texttt{MXFP6\_RankK} on live heavy-tailed states.
+
+% ==========================================================================
+% SECTION IX: CONCLUSION, LIMITATIONS, AND FUTURE WORK
+% ==========================================================================
+\section{Conclusion, Limitations, and Future Work}
+\label{sec:conclusion}
+
+ResiSpec-CIM co-designs Tier-0 SRAM-CIM and Tier-1 3D-HB DRAM-NMP for lossless block-diffusion speculative inference of hybrid GDN and ultra-fine-grained MoE LLMs. Grounded in \texttt{evacim SCR=32} densities (\texttt{3.9349\,mm$^2$/MiB}), verified \texttt{.safetensors} draft capacities (\texttt{195.56/135.79\,MiB}), the \texttt{204.8\,GB/s} CIM bitline write ceiling, and \texttt{300\,mW} DRAM standby power, ResiSpec-CIM combines \texttt{18\,MiB fc-CIM + 16-ch NMP-Draft}, DSATUR coloring with \texttt{Po2-25\% + Normal-Ch Spill2}, an asynchronous 64-slice \texttt{1,024-lane} Rank-$k$ GDN engine, and a \texttt{12.0\,ns} \texttt{24-bit uQ8.16} hardware width controller to achieve \textbf{\texttt{1,340.17\,tok/s}} (\textbf{\texttt{82.01\,tok/J}}) on \texttt{Qwen3.6-35B-A3B} and \textbf{\texttt{1,025.81\,tok/s}} (\textbf{\texttt{72.54\,tok/J}}) on \texttt{Qwen3-30B-A3B} (\texttt{100\%} 51-seed win rate). Live 30-layer state injection confirms \texttt{Block-32 E8M0} scaling and Rank-$k$ drift suppression, while iso-area DSE shows \texttt{0\,MiB All-NMP} cuts die area by \texttt{41.9\%{\normalfont--}45.1\%} and reinvesting silicon into KV SRAM (\texttt{1.01$\times${\normalfont--}1.02$\times$}) or 20--24 NMP channels (\texttt{1.17$\times${\normalfont--}1.37$\times$}) surpasses \texttt{fc-CIM}.
+
+Four technical boundaries guide future work: (1) backend PnR/FPGA signoff covers the \texttt{204-pin} single-clock digital subsystem, leaving physical multi-clock (\texttt{250/400/500\,MHz}) async CDC silicon integration to future tapeout engineering, (2) fixed \texttt{24\,MiB} SRAM targets $B=1..2$ before hitting the \texttt{15$\cdot$B\,MiB} GDN state spill wall at $B \ge 4$ (\texttt{11.1\%{\normalfont--}15.2\%} gap), motivating near-memory state paging and periodic BF16 anchor refresh past \texttt{32K} tokens, (3) analog/digital CIM macros and 3D-HB links rely on calibrated models without fabricated ASIC silicon (bounded in Table~\ref{tab:sensitivity_batch}), and (4) extending live HIL and DSATUR coloring to multimodal and hundred-billion-parameter MoE models remains open. Open-source RTL, simulator, and signoff artifacts are available at \RepoLink.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resispec-cim"
+version = "1.0.0"
+description = "ResiSpec-CIM: Heterogeneous Compute-in-Memory and 3D Near-Memory Architecture for Speculative Decoding of Hybrid Linear-Attention and Fine-Grained MoE LLMs"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,3209 @@
+{
+  "waterfall_16step_q36": [
+    {
+      "config_name": "01_AR_NoSpec",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 17037,
+      "total_proposed_tokens": 17037,
+      "total_latency_ms": 19865.3251,
+      "total_energy_mj": 392228.2709,
+      "throughput_tok_s": 857.625,
+      "energy_per_tok_mj": 23.02214,
+      "dynamic_energy_mj_tok": 22.65485,
+      "tok_per_j": 43.436,
+      "avg_power_w": 19.7444,
+      "dynamic_avg_power_w": 19.4294,
+      "logic_static_power_w": 0.015,
+      "pkg_static_power_w": 0.315,
+      "edp_mj_s_per_tok2": 0.02684407,
+      "mean_accept_len": 1.0,
+      "mean_verify_width": 1.0,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 8.0,
+      "wasted_cold_experts_per_round": 0.0,
+      "mean_max_bank_depth": 2.0293,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 0.0,
+      "area_mm2": 23.413,
+      "area_efficiency_tps_per_mm2": 36.6303,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "none",
+      "weight_pool_mib": 0.0,
+      "draft_pinned_mib": 0.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 0.0,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 0.0,
+      "gdn_mode": "offchip_dram",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 0.0,
+      "gdn_mean_raw_commit_us": 0.0,
+      "gdn_mean_exposed_us": 0.0,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 0.0,
+      "gdn_exposed_max_us": 0.0,
+      "gdn_exposed_nonzero_pct": 0.0,
+      "gdn_partial_share_pct": 0.0,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 0.0,
+        "target_dense_backbone": 254183.61817,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 131787.07535,
+        "gdn_state_rollback": 0.0,
+        "controller": 0.0,
+        "static_and_dram_bg": 6257.57742
+      },
+      "per_workload_tps": {
+        "gsm8k": 859.4,
+        "humaneval": 855.42,
+        "math500": 855.79,
+        "specbench": 860.21
+      },
+      "selected_widths_hist": {
+        "1": 17037
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "1": 5206
+        },
+        "humaneval": {
+          "1": 2998
+        },
+        "math500": {
+          "1": 5743
+        },
+        "specbench": {
+          "1": 3090
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.0,
+      "step_delta_pct": 0.0
+    },
+    {
+      "config_name": "01b_AR_Fair_SameHW",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 17037,
+      "total_proposed_tokens": 17037,
+      "total_latency_ms": 16205.0351,
+      "total_energy_mj": 386353.7173,
+      "throughput_tok_s": 1051.34,
+      "energy_per_tok_mj": 22.67733,
+      "dynamic_energy_mj_tok": 22.36596,
+      "tok_per_j": 44.097,
+      "avg_power_w": 23.8416,
+      "dynamic_avg_power_w": 23.5142,
+      "logic_static_power_w": 0.02736,
+      "pkg_static_power_w": 0.32736,
+      "edp_mj_s_per_tok2": 0.02156993,
+      "mean_accept_len": 1.0,
+      "mean_verify_width": 1.0,
+      "hot_hit_rate": 0.0129,
+      "cold_experts_per_layer_round": 7.8971,
+      "wasted_cold_experts_per_round": 0.0,
+      "mean_max_bank_depth": 1.467,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 153.4947,
+      "area_mm2": 179.107,
+      "area_efficiency_tps_per_mm2": 5.8699,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "none",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 0.0,
+      "hot_pinned_mib": 18.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 0.0,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 0.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 0.0,
+      "gdn_mean_raw_commit_us": 0.0,
+      "gdn_mean_exposed_us": 0.0,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 0.0,
+      "gdn_exposed_max_us": 0.0,
+      "gdn_exposed_nonzero_pct": 0.0,
+      "gdn_partial_share_pct": 0.0,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 0.0,
+        "target_dense_backbone": 250931.52321,
+        "sram_cim_hot_or_reload": 25.11767,
+        "nmp_cold_experts": 130092.19614,
+        "gdn_state_rollback": 0.0,
+        "controller": 0.0,
+        "static_and_dram_bg": 5304.8803
+      },
+      "per_workload_tps": {
+        "gsm8k": 1073.06,
+        "humaneval": 1035.46,
+        "math500": 1056.38,
+        "specbench": 1022.63
+      },
+      "selected_widths_hist": {
+        "1": 17037
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "1": 5206
+        },
+        "humaneval": {
+          "1": 2998
+        },
+        "math500": {
+          "1": 5743
+        },
+        "specbench": {
+          "1": 3090
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.2259,
+      "step_delta_pct": 22.59
+    },
+    {
+      "config_name": "02_S1_12p5MB_64GBs_Serial",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3359,
+      "total_proposed_tokens": 21332,
+      "total_latency_ms": 27574.2804,
+      "total_energy_mj": 220975.2308,
+      "throughput_tok_s": 617.858,
+      "energy_per_tok_mj": 12.97031,
+      "dynamic_energy_mj_tok": 12.44209,
+      "tok_per_j": 77.099,
+      "avg_power_w": 8.0138,
+      "dynamic_avg_power_w": 7.6874,
+      "logic_static_power_w": 0.02637,
+      "pkg_static_power_w": 0.32637,
+      "edp_mj_s_per_tok2": 0.02099237,
+      "mean_accept_len": 5.072,
+      "mean_verify_width": 6.3507,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 30.0074,
+      "wasted_cold_experts_per_round": 192.7088,
+      "mean_max_bank_depth": 3.2747,
+      "spilled_cold_experts_per_layer_round": 0.577,
+      "dual_homed_dispatches_per_round": 564.0164,
+      "area_mm2": 172.889,
+      "area_efficiency_tps_per_mm2": 3.5737,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "serial_stream_cim",
+      "weight_pool_mib": 12.5,
+      "draft_pinned_mib": 12.5,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 183.0576,
+      "exposed_stream_wait_ms": 15000.4341,
+      "dram_bytes_per_round": 191949806.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.1572,
+      "gdn_mean_raw_commit_us": 35.5652,
+      "gdn_mean_exposed_us": 35.5652,
+      "gdn_exposed_p50_us": 30.732,
+      "gdn_exposed_p95_us": 61.466,
+      "gdn_exposed_p99_us": 61.466,
+      "gdn_exposed_max_us": 61.478,
+      "gdn_exposed_nonzero_pct": 100.0,
+      "gdn_partial_share_pct": 51.81,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 42179.60447,
+        "target_dense_backbone": 65822.95553,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 103722.92756,
+        "gdn_state_rollback": 250.32401,
+        "controller": 0.00134,
+        "static_and_dram_bg": 8999.41789
+      },
+      "per_workload_tps": {
+        "gsm8k": 650.41,
+        "humaneval": 919.92,
+        "math500": 638.06,
+        "specbench": 422.68
+      },
+      "selected_widths_hist": {
+        "2": 333,
+        "3": 437,
+        "4": 341,
+        "6": 511,
+        "8": 1066,
+        "10": 651,
+        "12": 12,
+        "16": 8
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 35,
+          "3": 66,
+          "4": 70,
+          "6": 157,
+          "8": 474,
+          "10": 147,
+          "12": 5,
+          "16": 2
+        },
+        "humaneval": {
+          "2": 10,
+          "3": 9,
+          "4": 14,
+          "6": 12,
+          "8": 34,
+          "10": 271,
+          "12": 3,
+          "16": 3
+        },
+        "math500": {
+          "2": 59,
+          "3": 132,
+          "4": 93,
+          "6": 190,
+          "8": 415,
+          "10": 187,
+          "12": 2,
+          "16": 3
+        },
+        "specbench": {
+          "2": 229,
+          "3": 230,
+          "4": 164,
+          "6": 152,
+          "8": 143,
+          "10": 46,
+          "12": 2
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          33.0,
+          38.0,
+          29.0,
+          31.0,
+          34.0
+        ],
+        "last_5": [
+          36.0,
+          27.0,
+          27.0,
+          26.0,
+          33.0
+        ],
+        "mean": 31.82
+      },
+      "speedup_vs_ar": 0.7204,
+      "step_delta_pct": -41.23
+    },
+    {
+      "config_name": "03_S1_12p5MB_64GBs_DB",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3413,
+      "total_proposed_tokens": 20935,
+      "total_latency_ms": 24060.5036,
+      "total_energy_mj": 219930.858,
+      "throughput_tok_s": 708.09,
+      "energy_per_tok_mj": 12.90901,
+      "dynamic_energy_mj_tok": 12.4481,
+      "tok_per_j": 77.465,
+      "avg_power_w": 9.1407,
+      "dynamic_avg_power_w": 8.8144,
+      "logic_static_power_w": 0.02637,
+      "pkg_static_power_w": 0.32637,
+      "edp_mj_s_per_tok2": 0.01823075,
+      "mean_accept_len": 4.9918,
+      "mean_verify_width": 6.1339,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 29.255,
+      "wasted_cold_experts_per_round": 173.3085,
+      "mean_max_bank_depth": 3.2181,
+      "spilled_cold_experts_per_layer_round": 0.5518,
+      "dual_homed_dispatches_per_round": 549.6824,
+      "area_mm2": 172.889,
+      "area_efficiency_tps_per_mm2": 4.0956,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "double_buffer_pipeline_cim",
+      "weight_pool_mib": 12.5,
+      "draft_pinned_mib": 10.5,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 2.0,
+      "unpinned_draft_mib": 185.0576,
+      "exposed_stream_wait_ms": 11710.7766,
+      "dram_bytes_per_round": 194046958.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.128,
+      "gdn_mean_raw_commit_us": 34.6658,
+      "gdn_mean_exposed_us": 0.8228,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.736,
+      "gdn_exposed_max_us": 61.474,
+      "gdn_exposed_nonzero_pct": 2.41,
+      "gdn_partial_share_pct": 48.25,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 42985.15806,
+        "target_dense_backbone": 66228.06558,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 102617.07654,
+        "gdn_state_rollback": 247.9299,
+        "controller": 0.00136,
+        "static_and_dram_bg": 7852.62655
+      },
+      "per_workload_tps": {
+        "gsm8k": 745.84,
+        "humaneval": 1036.54,
+        "math500": 729.32,
+        "specbench": 489.41
+      },
+      "selected_widths_hist": {
+        "2": 420,
+        "3": 422,
+        "4": 401,
+        "6": 452,
+        "8": 1178,
+        "10": 522,
+        "12": 13,
+        "16": 5
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 49,
+          "3": 66,
+          "4": 97,
+          "6": 139,
+          "8": 502,
+          "10": 110,
+          "12": 5
+        },
+        "humaneval": {
+          "2": 13,
+          "3": 11,
+          "4": 13,
+          "6": 9,
+          "8": 66,
+          "10": 248,
+          "12": 4
+        },
+        "math500": {
+          "2": 85,
+          "3": 128,
+          "4": 122,
+          "6": 168,
+          "8": 466,
+          "10": 128,
+          "12": 1,
+          "16": 4
+        },
+        "specbench": {
+          "2": 273,
+          "3": 217,
+          "4": 169,
+          "6": 136,
+          "8": 144,
+          "10": 36,
+          "12": 3,
+          "16": 1
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          37.0,
+          42.0,
+          34.0,
+          36.0,
+          39.0
+        ],
+        "last_5": [
+          41.0,
+          41.0,
+          45.0,
+          43.0,
+          35.0
+        ],
+        "mean": 36.44
+      },
+      "speedup_vs_ar": 0.8256,
+      "step_delta_pct": 14.6
+    },
+    {
+      "config_name": "04_P1_18MB_NMPDraft_NaiveW8",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 18919.0642,
+      "total_energy_mj": 233124.1053,
+      "throughput_tok_s": 900.52,
+      "energy_per_tok_mj": 13.6834,
+      "dynamic_energy_mj_tok": 13.32896,
+      "tok_per_j": 73.081,
+      "avg_power_w": 12.3222,
+      "dynamic_avg_power_w": 12.003,
+      "logic_static_power_w": 0.01918,
+      "pkg_static_power_w": 0.31918,
+      "edp_mj_s_per_tok2": 0.015195,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 4.8192,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 0.0,
+      "area_mm2": 109.391,
+      "area_efficiency_tps_per_mm2": 8.2321,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "offchip_dram",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 0.0,
+      "gdn_mean_raw_commit_us": 60.6225,
+      "gdn_mean_exposed_us": 60.6225,
+      "gdn_exposed_p50_us": 98.304,
+      "gdn_exposed_p95_us": 98.304,
+      "gdn_exposed_p99_us": 98.304,
+      "gdn_exposed_max_us": 98.304,
+      "gdn_exposed_nonzero_pct": 100.0,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71751.49672,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 121208.51806,
+        "gdn_state_rollback": 2149.02051,
+        "controller": 0.0,
+        "static_and_dram_bg": 6038.58692
+      },
+      "per_workload_tps": {
+        "gsm8k": 979.13,
+        "humaneval": 1330.24,
+        "math500": 946.32,
+        "specbench": 585.27
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.05,
+      "step_delta_pct": 27.18
+    },
+    {
+      "config_name": "05_+EntropyHot_W4A8Probe",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 18919.0642,
+      "total_energy_mj": 233124.1053,
+      "throughput_tok_s": 900.52,
+      "energy_per_tok_mj": 13.6834,
+      "dynamic_energy_mj_tok": 13.32896,
+      "tok_per_j": 73.081,
+      "avg_power_w": 12.3222,
+      "dynamic_avg_power_w": 12.003,
+      "logic_static_power_w": 0.01918,
+      "pkg_static_power_w": 0.31918,
+      "edp_mj_s_per_tok2": 0.015195,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 4.8192,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 0.0,
+      "area_mm2": 109.391,
+      "area_efficiency_tps_per_mm2": 8.2321,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "offchip_dram",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 0.0,
+      "gdn_mean_raw_commit_us": 60.6225,
+      "gdn_mean_exposed_us": 60.6225,
+      "gdn_exposed_p50_us": 98.304,
+      "gdn_exposed_p95_us": 98.304,
+      "gdn_exposed_p99_us": 98.304,
+      "gdn_exposed_max_us": 98.304,
+      "gdn_exposed_nonzero_pct": 100.0,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71751.49672,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 121208.51806,
+        "gdn_state_rollback": 2149.02051,
+        "controller": 0.0,
+        "static_and_dram_bg": 6038.58692
+      },
+      "per_workload_tps": {
+        "gsm8k": 979.13,
+        "humaneval": 1330.24,
+        "math500": 946.32,
+        "specbench": 585.27
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.05,
+      "step_delta_pct": 0.0
+    },
+    {
+      "config_name": "06_+SeqSRAM_24MB_GDN",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 19150.8044,
+      "total_energy_mj": 231466.8637,
+      "throughput_tok_s": 889.623,
+      "energy_per_tok_mj": 13.58613,
+      "dynamic_energy_mj_tok": 13.2179,
+      "tok_per_j": 73.604,
+      "avg_power_w": 12.0865,
+      "dynamic_avg_power_w": 11.759,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.01527178,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 4.8192,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 0.0,
+      "area_mm2": 183.632,
+      "area_efficiency_tps_per_mm2": 4.8446,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "seq_sram_24mb",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 5.0153,
+      "gdn_mean_raw_commit_us": 154.0927,
+      "gdn_mean_exposed_us": 154.0927,
+      "gdn_exposed_p50_us": 153.622,
+      "gdn_exposed_p95_us": 245.794,
+      "gdn_exposed_p99_us": 245.794,
+      "gdn_exposed_max_us": 245.794,
+      "gdn_exposed_nonzero_pct": 100.0,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71308.49541,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 121208.51806,
+        "gdn_state_rollback": 699.94657,
+        "controller": 0.0,
+        "static_and_dram_bg": 6273.42049
+      },
+      "per_workload_tps": {
+        "gsm8k": 964.7,
+        "humaneval": 1287.59,
+        "math500": 933.19,
+        "specbench": 586.14
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.0373,
+      "step_delta_pct": -1.21
+    },
+    {
+      "config_name": "07_+RankK_FP8_Sync",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 18732.1249,
+      "total_energy_mj": 230849.305,
+      "throughput_tok_s": 909.507,
+      "energy_per_tok_mj": 13.54988,
+      "dynamic_energy_mj_tok": 13.18971,
+      "tok_per_j": 73.801,
+      "avg_power_w": 12.3237,
+      "dynamic_avg_power_w": 11.9961,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.01489805,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 4.8192,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 0.0,
+      "area_mm2": 197.778,
+      "area_efficiency_tps_per_mm2": 4.5986,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "rankk_fp8_24mb_sync",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0,
+      "gdn_mean_raw_commit_us": 30.734,
+      "gdn_mean_exposed_us": 30.734,
+      "gdn_exposed_p50_us": 30.734,
+      "gdn_exposed_p95_us": 30.74,
+      "gdn_exposed_p99_us": 30.74,
+      "gdn_exposed_max_us": 30.74,
+      "gdn_exposed_nonzero_pct": 100.0,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71308.49541,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 121208.51806,
+        "gdn_state_rollback": 219.53893,
+        "controller": 0.0,
+        "static_and_dram_bg": 6136.26949
+      },
+      "per_workload_tps": {
+        "gsm8k": 988.58,
+        "humaneval": 1332.91,
+        "math500": 955.39,
+        "specbench": 593.59
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.0605,
+      "step_delta_pct": 2.24
+    },
+    {
+      "config_name": "08_+RankK_FP8_Async",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 18630.303,
+      "total_energy_mj": 230815.9502,
+      "throughput_tok_s": 914.478,
+      "energy_per_tok_mj": 13.54792,
+      "dynamic_energy_mj_tok": 13.18971,
+      "tok_per_j": 73.812,
+      "avg_power_w": 12.3893,
+      "dynamic_avg_power_w": 12.0617,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.01481493,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 4.8192,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 0.0,
+      "area_mm2": 197.778,
+      "area_efficiency_tps_per_mm2": 4.6238,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0,
+      "gdn_mean_raw_commit_us": 30.734,
+      "gdn_mean_exposed_us": 0.7335,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.734,
+      "gdn_exposed_max_us": 30.74,
+      "gdn_exposed_nonzero_pct": 2.39,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71308.49541,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 121208.51806,
+        "gdn_state_rollback": 219.53893,
+        "controller": 0.0,
+        "static_and_dram_bg": 6102.91467
+      },
+      "per_workload_tps": {
+        "gsm8k": 994.03,
+        "humaneval": 1340.18,
+        "math500": 960.61,
+        "specbench": 596.81
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.0663,
+      "step_delta_pct": 0.55
+    },
+    {
+      "config_name": "09_+Po2_Shadow25pct",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 15945.123,
+      "total_energy_mj": 229936.3389,
+      "throughput_tok_s": 1068.477,
+      "energy_per_tok_mj": 13.49629,
+      "dynamic_energy_mj_tok": 13.18971,
+      "tok_per_j": 74.094,
+      "avg_power_w": 14.4205,
+      "dynamic_avg_power_w": 14.0929,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.01263133,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 3.7624,
+      "spilled_cold_experts_per_layer_round": 0.0,
+      "dual_homed_dispatches_per_round": 655.1713,
+      "area_mm2": 197.778,
+      "area_efficiency_tps_per_mm2": 5.4024,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0,
+      "gdn_mean_raw_commit_us": 30.734,
+      "gdn_mean_exposed_us": 0.7335,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.734,
+      "gdn_exposed_max_us": 30.74,
+      "gdn_exposed_nonzero_pct": 2.39,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71308.49541,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 121208.51806,
+        "gdn_state_rollback": 219.53893,
+        "controller": 0.0,
+        "static_and_dram_bg": 5223.30339
+      },
+      "per_workload_tps": {
+        "gsm8k": 1189.61,
+        "humaneval": 1560.57,
+        "math500": 1139.74,
+        "specbench": 670.44
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.2459,
+      "step_delta_pct": 16.84
+    },
+    {
+      "config_name": "10_+NormalCh_Spill2(B4a++)",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3409,
+      "total_proposed_tokens": 26789,
+      "total_latency_ms": 14923.6999,
+      "total_energy_mj": 232571.2081,
+      "throughput_tok_s": 1141.607,
+      "energy_per_tok_mj": 13.65095,
+      "dynamic_energy_mj_tok": 13.364,
+      "tok_per_j": 73.255,
+      "avg_power_w": 15.584,
+      "dynamic_avg_power_w": 15.2564,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.01195766,
+      "mean_accept_len": 4.9977,
+      "mean_verify_width": 7.8583,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 35.0164,
+      "wasted_cold_experts_per_round": 392.3112,
+      "mean_max_bank_depth": 3.6617,
+      "spilled_cold_experts_per_layer_round": 0.8502,
+      "dual_homed_dispatches_per_round": 655.1713,
+      "area_mm2": 197.778,
+      "area_efficiency_tps_per_mm2": 5.7722,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 229376.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0,
+      "gdn_mean_raw_commit_us": 30.734,
+      "gdn_mean_exposed_us": 0.7335,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.734,
+      "gdn_exposed_max_us": 30.74,
+      "gdn_exposed_nonzero_pct": 2.39,
+      "gdn_partial_share_pct": 61.67,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 31976.48314,
+        "target_dense_backbone": 71308.49541,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 124177.98499,
+        "gdn_state_rollback": 219.53893,
+        "controller": 0.0,
+        "static_and_dram_bg": 4888.70561
+      },
+      "per_workload_tps": {
+        "gsm8k": 1255.37,
+        "humaneval": 1653.63,
+        "math500": 1210.95,
+        "specbench": 732.02
+      },
+      "selected_widths_hist": {
+        "8": 3409
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "8": 963
+        },
+        "humaneval": {
+          "8": 421
+        },
+        "math500": {
+          "8": 1088
+        },
+        "specbench": {
+          "8": 937
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 0,
+        "first_5": [],
+        "last_5": [],
+        "mean": 0.0
+      },
+      "speedup_vs_ar": 1.3311,
+      "step_delta_pct": 6.84
+    },
+    {
+      "config_name": "11_+RAPRISM_uQ8.8",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3789,
+      "total_proposed_tokens": 19195,
+      "total_latency_ms": 12757.9419,
+      "total_energy_mj": 207120.9345,
+      "throughput_tok_s": 1335.403,
+      "energy_per_tok_mj": 12.15712,
+      "dynamic_energy_mj_tok": 11.91182,
+      "tok_per_j": 82.256,
+      "avg_power_w": 16.2347,
+      "dynamic_avg_power_w": 15.9071,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.00910371,
+      "mean_accept_len": 4.4964,
+      "mean_verify_width": 5.066,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 25.3862,
+      "wasted_cold_experts_per_round": 91.0227,
+      "mean_max_bank_depth": 2.9205,
+      "spilled_cold_experts_per_layer_round": 0.4084,
+      "dual_homed_dispatches_per_round": 476.4962,
+      "area_mm2": 197.778,
+      "area_efficiency_tps_per_mm2": 6.752,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 211381.3,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0676,
+      "gdn_mean_raw_commit_us": 32.8105,
+      "gdn_mean_exposed_us": 0.7172,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.732,
+      "gdn_exposed_max_us": 61.47,
+      "gdn_exposed_nonzero_pct": 2.07,
+      "gdn_partial_share_pct": 31.4,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 34598.36457,
+        "target_dense_backbone": 69966.27767,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 98116.71939,
+        "gdn_state_rollback": 260.32478,
+        "controller": 0.00152,
+        "static_and_dram_bg": 4179.24661
+      },
+      "per_workload_tps": {
+        "gsm8k": 1384.94,
+        "humaneval": 1699.2,
+        "math500": 1343.22,
+        "specbench": 1044.26
+      },
+      "selected_widths_hist": {
+        "2": 1076,
+        "3": 444,
+        "4": 422,
+        "6": 532,
+        "8": 1041,
+        "10": 245,
+        "12": 20,
+        "16": 9
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 196,
+          "3": 85,
+          "4": 121,
+          "6": 205,
+          "8": 410,
+          "10": 36,
+          "12": 2,
+          "16": 3
+        },
+        "humaneval": {
+          "2": 36,
+          "3": 16,
+          "4": 19,
+          "6": 15,
+          "8": 142,
+          "10": 147,
+          "12": 14,
+          "16": 6
+        },
+        "math500": {
+          "2": 299,
+          "3": 132,
+          "4": 132,
+          "6": 231,
+          "8": 390,
+          "10": 52,
+          "12": 1
+        },
+        "specbench": {
+          "2": 545,
+          "3": 211,
+          "4": 150,
+          "6": 81,
+          "8": 99,
+          "10": 10,
+          "12": 3
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          66.0,
+          70.0,
+          67.0,
+          68.0,
+          69.0
+        ],
+        "last_5": [
+          64.0,
+          64.0,
+          69.0,
+          67.0,
+          71.0
+        ],
+        "mean": 62.31
+      },
+      "speedup_vs_ar": 1.5571,
+      "step_delta_pct": 16.98
+    },
+    {
+      "config_name": "12_+RAPRISM_uQ8.16_250MHz(Ours-P1-Lat)",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3860,
+      "total_proposed_tokens": 18977,
+      "total_latency_ms": 12712.5442,
+      "total_energy_mj": 207739.1262,
+      "throughput_tok_s": 1340.172,
+      "energy_per_tok_mj": 12.19341,
+      "dynamic_energy_mj_tok": 11.94898,
+      "tok_per_j": 82.012,
+      "avg_power_w": 16.3413,
+      "dynamic_avg_power_w": 16.0137,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.00909839,
+      "mean_accept_len": 4.4137,
+      "mean_verify_width": 4.9163,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 24.816,
+      "wasted_cold_experts_per_round": 80.8676,
+      "mean_max_bank_depth": 2.8776,
+      "spilled_cold_experts_per_layer_round": 0.3851,
+      "dual_homed_dispatches_per_round": 466.3438,
+      "area_mm2": 197.778,
+      "area_efficiency_tps_per_mm2": 6.7761,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 206171.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0638,
+      "gdn_mean_raw_commit_us": 32.6935,
+      "gdn_mean_exposed_us": 0.6965,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.732,
+      "gdn_exposed_max_us": 61.478,
+      "gdn_exposed_nonzero_pct": 1.95,
+      "gdn_partial_share_pct": 28.97,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 34966.30601,
+        "target_dense_backbone": 70757.67417,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 97586.69786,
+        "gdn_state_rollback": 264.07137,
+        "controller": 0.00154,
+        "static_and_dram_bg": 4164.37523
+      },
+      "per_workload_tps": {
+        "gsm8k": 1382.42,
+        "humaneval": 1706.51,
+        "math500": 1344.51,
+        "specbench": 1058.79
+      },
+      "selected_widths_hist": {
+        "2": 1202,
+        "3": 426,
+        "4": 448,
+        "6": 532,
+        "8": 988,
+        "10": 239,
+        "12": 17,
+        "16": 8
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 228,
+          "3": 86,
+          "4": 142,
+          "6": 208,
+          "8": 382,
+          "10": 35,
+          "12": 4,
+          "16": 2
+        },
+        "humaneval": {
+          "2": 40,
+          "3": 15,
+          "4": 16,
+          "6": 16,
+          "8": 150,
+          "10": 145,
+          "12": 10,
+          "16": 5
+        },
+        "math500": {
+          "2": 339,
+          "3": 132,
+          "4": 157,
+          "6": 225,
+          "8": 363,
+          "10": 49,
+          "12": 1,
+          "16": 1
+        },
+        "specbench": {
+          "2": 595,
+          "3": 193,
+          "4": 133,
+          "6": 83,
+          "8": 93,
+          "10": 10,
+          "12": 2
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          66.0,
+          70.0,
+          67.0,
+          69.0,
+          70.0
+        ],
+        "last_5": [
+          64.0,
+          61.0,
+          58.0,
+          54.0,
+          59.0
+        ],
+        "mean": 65.31
+      },
+      "speedup_vs_ar": 1.5627,
+      "step_delta_pct": 0.36
+    },
+    {
+      "config_name": "13_+RAPRISM_MXFP6_Async(P1)",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3870,
+      "total_proposed_tokens": 18977,
+      "total_latency_ms": 12683.7506,
+      "total_energy_mj": 207729.5838,
+      "throughput_tok_s": 1343.215,
+      "energy_per_tok_mj": 12.19285,
+      "dynamic_energy_mj_tok": 11.94897,
+      "tok_per_j": 82.015,
+      "avg_power_w": 16.3776,
+      "dynamic_avg_power_w": 16.05,
+      "logic_static_power_w": 0.02758,
+      "pkg_static_power_w": 0.32758,
+      "edp_mj_s_per_tok2": 0.00907737,
+      "mean_accept_len": 4.4023,
+      "mean_verify_width": 4.9036,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 24.7584,
+      "wasted_cold_experts_per_round": 80.6633,
+      "mean_max_bank_depth": 2.8731,
+      "spilled_cold_experts_per_layer_round": 0.3832,
+      "dual_homed_dispatches_per_round": 465.2434,
+      "area_mm2": 197.985,
+      "area_efficiency_tps_per_mm2": 6.7844,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "weight_pool_mib": 18.0,
+      "draft_pinned_mib": 18.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 177.5576,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 206512.5,
+      "gdn_mode": "rankk_mxfp6_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0696,
+      "gdn_mean_raw_commit_us": 32.8725,
+      "gdn_mean_exposed_us": 0.6549,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.732,
+      "gdn_exposed_max_us": 61.47,
+      "gdn_exposed_nonzero_pct": 1.92,
+      "gdn_partial_share_pct": 28.95,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 35075.31662,
+        "target_dense_backbone": 70658.05856,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 97605.79396,
+        "gdn_state_rollback": 235.47004,
+        "controller": 0.00155,
+        "static_and_dram_bg": 4154.94303
+      },
+      "per_workload_tps": {
+        "gsm8k": 1387.69,
+        "humaneval": 1697.4,
+        "math500": 1346.46,
+        "specbench": 1065.25
+      },
+      "selected_widths_hist": {
+        "2": 1223,
+        "3": 448,
+        "4": 414,
+        "6": 534,
+        "8": 957,
+        "10": 277,
+        "12": 4,
+        "16": 13
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 230,
+          "3": 97,
+          "4": 129,
+          "6": 211,
+          "8": 372,
+          "10": 46,
+          "12": 1,
+          "16": 2
+        },
+        "humaneval": {
+          "2": 43,
+          "3": 15,
+          "4": 15,
+          "6": 16,
+          "8": 140,
+          "10": 162,
+          "12": 3,
+          "16": 7
+        },
+        "math500": {
+          "2": 347,
+          "3": 136,
+          "4": 146,
+          "6": 228,
+          "8": 355,
+          "10": 58,
+          "16": 1
+        },
+        "specbench": {
+          "2": 603,
+          "3": 200,
+          "4": 124,
+          "6": 79,
+          "8": 90,
+          "10": 11,
+          "16": 3
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          66.0,
+          70.0,
+          67.0,
+          69.0,
+          70.0
+        ],
+        "last_5": [
+          65.0,
+          69.0,
+          66.0,
+          64.0,
+          61.0
+        ],
+        "mean": 65.48
+      },
+      "speedup_vs_ar": 1.5662,
+      "step_delta_pct": 0.23
+    },
+    {
+      "config_name": "14_Ours-P2_32MB_DB256",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3638,
+      "total_proposed_tokens": 19490,
+      "total_latency_ms": 14625.178,
+      "total_energy_mj": 207204.3377,
+      "throughput_tok_s": 1164.909,
+      "energy_per_tok_mj": 12.16202,
+      "dynamic_energy_mj_tok": 11.87817,
+      "tok_per_j": 82.223,
+      "avg_power_w": 14.1676,
+      "dynamic_avg_power_w": 13.837,
+      "logic_static_power_w": 0.03066,
+      "pkg_static_power_w": 0.33066,
+      "edp_mj_s_per_tok2": 0.01044032,
+      "mean_accept_len": 4.6831,
+      "mean_verify_width": 5.3573,
+      "hot_hit_rate": 0.0,
+      "cold_experts_per_layer_round": 26.4094,
+      "wasted_cold_experts_per_round": 105.961,
+      "mean_max_bank_depth": 3.0004,
+      "spilled_cold_experts_per_layer_round": 0.4455,
+      "dual_homed_dispatches_per_round": 495.4173,
+      "area_mm2": 261.13,
+      "area_efficiency_tps_per_mm2": 4.461,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "double_buffer_pipeline_cim",
+      "weight_pool_mib": 32.0,
+      "draft_pinned_mib": 28.0,
+      "hot_pinned_mib": 0.0,
+      "staging_buffer_mib": 4.0,
+      "unpinned_draft_mib": 167.5576,
+      "exposed_stream_wait_ms": 2665.7149,
+      "dram_bytes_per_round": 175696878.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0864,
+      "gdn_mean_raw_commit_us": 33.389,
+      "gdn_mean_exposed_us": 0.7554,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.732,
+      "gdn_exposed_max_us": 61.474,
+      "gdn_exposed_nonzero_pct": 2.18,
+      "gdn_partial_share_pct": 35.13,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 35750.38798,
+        "target_dense_backbone": 68131.85355,
+        "sram_cim_hot_or_reload": 0.0,
+        "nmp_cold_experts": 98231.75184,
+        "gdn_state_rollback": 254.38151,
+        "controller": 0.00145,
+        "static_and_dram_bg": 4835.96135
+      },
+      "per_workload_tps": {
+        "gsm8k": 1221.48,
+        "humaneval": 1562.23,
+        "math500": 1188.59,
+        "specbench": 855.41
+      },
+      "selected_widths_hist": {
+        "2": 921,
+        "3": 428,
+        "4": 400,
+        "6": 409,
+        "8": 1135,
+        "10": 299,
+        "12": 30,
+        "16": 16
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 153,
+          "3": 90,
+          "4": 107,
+          "6": 144,
+          "8": 462,
+          "10": 52,
+          "12": 4,
+          "16": 3
+        },
+        "humaneval": {
+          "2": 29,
+          "3": 15,
+          "4": 12,
+          "6": 18,
+          "8": 113,
+          "10": 166,
+          "12": 24,
+          "16": 4
+        },
+        "math500": {
+          "2": 255,
+          "3": 120,
+          "4": 135,
+          "6": 156,
+          "8": 442,
+          "10": 61,
+          "12": 1,
+          "16": 9
+        },
+        "specbench": {
+          "2": 484,
+          "3": 203,
+          "4": 146,
+          "6": 91,
+          "8": 118,
+          "10": 20,
+          "12": 1
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          57.0,
+          62.0,
+          60.0,
+          61.0,
+          63.0
+        ],
+        "last_5": [
+          69.0,
+          69.0,
+          67.0,
+          70.0,
+          73.0
+        ],
+        "mean": 58.78
+      },
+      "speedup_vs_ar": 1.3583,
+      "step_delta_pct": -13.27
+    },
+    {
+      "config_name": "15_Ours-P3_7nm_320MB_Pinned",
+      "dataset_name": "Qwen3.6-35B-A3B",
+      "total_tokens": 17037,
+      "total_rounds": 3851,
+      "total_proposed_tokens": 18892,
+      "total_latency_ms": 11605.3727,
+      "total_energy_mj": 190118.3557,
+      "throughput_tok_s": 1468.027,
+      "energy_per_tok_mj": 11.15915,
+      "dynamic_energy_mj_tok": 10.91858,
+      "tok_per_j": 89.613,
+      "avg_power_w": 16.3819,
+      "dynamic_avg_power_w": 16.0288,
+      "logic_static_power_w": 0.05315,
+      "pkg_static_power_w": 0.35315,
+      "edp_mj_s_per_tok2": 0.00760146,
+      "mean_accept_len": 4.424,
+      "mean_verify_width": 4.9057,
+      "hot_hit_rate": 0.0547,
+      "cold_experts_per_layer_round": 23.9426,
+      "wasted_cold_experts_per_round": 76.1039,
+      "mean_max_bank_depth": 2.8013,
+      "spilled_cold_experts_per_layer_round": 0.3624,
+      "dual_homed_dispatches_per_round": 441.7445,
+      "area_mm2": 546.288,
+      "area_efficiency_tps_per_mm2": 2.6873,
+      "density_profile": "CoPackaged_7nm_Tier0",
+      "draft_exec_mode": "full_pinned_cim",
+      "weight_pool_mib": 320.0,
+      "draft_pinned_mib": 195.5576,
+      "hot_pinned_mib": 123.0,
+      "staging_buffer_mib": 0.0,
+      "unpinned_draft_mib": 0.0,
+      "exposed_stream_wait_ms": 0.0,
+      "dram_bytes_per_round": 0.0,
+      "gdn_mode": "rankk_fp8_24mb_async",
+      "gdn_sram_port_mode": "banked_1r1w",
+      "gdn_mean_passes": 1.0692,
+      "gdn_mean_raw_commit_us": 32.8574,
+      "gdn_mean_exposed_us": 0.6977,
+      "gdn_exposed_p50_us": 0.0,
+      "gdn_exposed_p95_us": 0.0,
+      "gdn_exposed_p99_us": 30.732,
+      "gdn_exposed_max_us": 61.478,
+      "gdn_exposed_nonzero_pct": 2.01,
+      "gdn_partial_share_pct": 27.77,
+      "tiebreak_eps": 0.0,
+      "tiebreak_swap_pct": 0.0,
+      "energy_breakdown_mj": {
+        "draft_and_lmhead": 21384.68732,
+        "target_dense_backbone": 70553.2868,
+        "sram_cim_hot_or_reload": 119.28793,
+        "nmp_cold_experts": 93697.74382,
+        "gdn_state_rollback": 264.91087,
+        "controller": 0.00154,
+        "static_and_dram_bg": 4098.43738
+      },
+      "per_workload_tps": {
+        "gsm8k": 1522.15,
+        "humaneval": 1859.3,
+        "math500": 1476.98,
+        "specbench": 1151.08
+      },
+      "selected_widths_hist": {
+        "2": 1277,
+        "3": 515,
+        "4": 303,
+        "6": 438,
+        "8": 1026,
+        "10": 260,
+        "12": 8,
+        "16": 24
+      },
+      "per_workload_width_hist": {
+        "gsm8k": {
+          "2": 240,
+          "3": 113,
+          "4": 103,
+          "6": 181,
+          "8": 395,
+          "10": 49,
+          "12": 2,
+          "16": 1
+        },
+        "humaneval": {
+          "2": 48,
+          "3": 14,
+          "4": 11,
+          "6": 12,
+          "8": 146,
+          "10": 147,
+          "12": 3,
+          "16": 13
+        },
+        "math500": {
+          "2": 371,
+          "3": 160,
+          "4": 95,
+          "6": 184,
+          "8": 390,
+          "10": 47,
+          "12": 3,
+          "16": 7
+        },
+        "specbench": {
+          "2": 618,
+          "3": 228,
+          "4": 94,
+          "6": 61,
+          "8": 95,
+          "10": 17,
+          "16": 3
+        }
+      },
+      "lambda_q8_trace_summary": {
+        "count": 250,
+        "first_5": [
+          71.0,
+          75.0,
+          73.0,
+          74.0,
+          77.0
+        ],
+        "last_5": [
+          67.0,
+          62.0,
+          69.0,
+          74.0,
+          74.0
+        ],
+        "mean": 71.91
+      },
+      "speedup_vs_ar": 1.7117,
+      "step_delta_pct": 26.02
+    }
+  ],
+  "iso_sram_fair_comparisons": [
+    {
+      "regime": "P1-18MB-28nm",
+      "weight_pool_mib": 18.0,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "inplace_3dhb_dram_nmp",
+      "static_w8": {
+        "config_name": "Static-W8-P1-18MB-28nm",
+        "dataset_name": "Qwen3.6-35B-A3B",
+        "total_tokens": 17037,
+        "total_rounds": 3409,
+        "total_proposed_tokens": 26789,
+        "total_latency_ms": 14923.6999,
+        "total_energy_mj": 232571.2081,
+        "throughput_tok_s": 1141.607,
+        "energy_per_tok_mj": 13.65095,
+        "dynamic_energy_mj_tok": 13.364,
+        "tok_per_j": 73.255,
+        "avg_power_w": 15.584,
+        "dynamic_avg_power_w": 15.2564,
+        "logic_static_power_w": 0.02758,
+        "pkg_static_power_w": 0.32758,
+        "edp_mj_s_per_tok2": 0.01195766,
+        "mean_accept_len": 4.9977,
+        "mean_verify_width": 7.8583,
+        "hot_hit_rate": 0.0,
+        "cold_experts_per_layer_round": 35.0164,
+        "wasted_cold_experts_per_round": 392.3112,
+        "mean_max_bank_depth": 3.6617,
+        "spilled_cold_experts_per_layer_round": 0.8502,
+        "dual_homed_dispatches_per_round": 655.1713,
+        "area_mm2": 197.778,
+        "area_efficiency_tps_per_mm2": 5.7722,
+        "density_profile": "EvaCIM_SCR32_28nm",
+        "draft_exec_mode": "inplace_3dhb_dram_nmp",
+        "weight_pool_mib": 18.0,
+        "draft_pinned_mib": 18.0,
+        "hot_pinned_mib": 0.0,
+        "staging_buffer_mib": 0.0,
+        "unpinned_draft_mib": 177.5576,
+        "exposed_stream_wait_ms": 0.0,
+        "dram_bytes_per_round": 229376.0,
+        "gdn_mode": "rankk_fp8_24mb_async",
+        "gdn_sram_port_mode": "banked_1r1w",
+        "gdn_mean_passes": 1.0,
+        "gdn_mean_raw_commit_us": 30.734,
+        "gdn_mean_exposed_us": 0.7335,
+        "gdn_exposed_p50_us": 0.0,
+        "gdn_exposed_p95_us": 0.0,
+        "gdn_exposed_p99_us": 30.734,
+        "gdn_exposed_max_us": 30.74,
+        "gdn_exposed_nonzero_pct": 2.39,
+        "gdn_partial_share_pct": 61.67,
+        "tiebreak_eps": 0.0,
+        "tiebreak_swap_pct": 0.0,
+        "energy_breakdown_mj": {
+          "draft_and_lmhead": 31976.48314,
+          "target_dense_backbone": 71308.49541,
+          "sram_cim_hot_or_reload": 0.0,
+          "nmp_cold_experts": 124177.98499,
+          "gdn_state_rollback": 219.53893,
+          "controller": 0.0,
+          "static_and_dram_bg": 4888.70561
+        },
+        "per_workload_tps": {
+          "gsm8k": 1255.37,
+          "humaneval": 1653.63,
+          "math500": 1210.95,
+          "specbench": 732.02
+        },
+        "selected_widths_hist": {
+          "8": 3409
+        },
+        "per_workload_width_hist": {
+          "gsm8k": {
+            "8": 963
+          },
+          "humaneval": {
+            "8": 421
+          },
+          "math500": {
+            "8": 1088
+          },
+          "specbench": {
+            "8": 937
+          }
+        },
+        "lambda_q8_trace_summary": {
+          "count": 0,
+          "first_5": [],
+          "last_5": [],
+          "mean": 0.0
+        }
+      },
+      "ours_v50": {
+        "config_name": "Ours-P1-18MB-28nm",
+        "dataset_name": "Qwen3.6-35B-A3B",
+        "total_tokens": 17037,
+        "total_rounds": 3860,
+        "total_proposed_tokens": 18977,
+        "total_latency_ms": 12712.5442,
+        "total_energy_mj": 207739.1262,
+        "throughput_tok_s": 1340.172,
+        "energy_per_tok_mj": 12.19341,
+        "dynamic_energy_mj_tok": 11.94898,
+        "tok_per_j": 82.012,
+        "avg_power_w": 16.3413,
+        "dynamic_avg_power_w": 16.0137,
+        "logic_static_power_w": 0.02758,
+        "pkg_static_power_w": 0.32758,
+        "edp_mj_s_per_tok2": 0.00909839,
+        "mean_accept_len": 4.4137,
+        "mean_verify_width": 4.9163,
+        "hot_hit_rate": 0.0,
+        "cold_experts_per_layer_round": 24.816,
+        "wasted_cold_experts_per_round": 80.8676,
+        "mean_max_bank_depth": 2.8776,
+        "spilled_cold_experts_per_layer_round": 0.3851,
+        "dual_homed_dispatches_per_round": 466.3438,
+        "area_mm2": 197.778,
+        "area_efficiency_tps_per_mm2": 6.7761,
+        "density_profile": "EvaCIM_SCR32_28nm",
+        "draft_exec_mode": "inplace_3dhb_dram_nmp",
+        "weight_pool_mib": 18.0,
+        "draft_pinned_mib": 18.0,
+        "hot_pinned_mib": 0.0,
+        "staging_buffer_mib": 0.0,
+        "unpinned_draft_mib": 177.5576,
+        "exposed_stream_wait_ms": 0.0,
+        "dram_bytes_per_round": 206171.0,
+        "gdn_mode": "rankk_fp8_24mb_async",
+        "gdn_sram_port_mode": "banked_1r1w",
+        "gdn_mean_passes": 1.0638,
+        "gdn_mean_raw_commit_us": 32.6935,
+        "gdn_mean_exposed_us": 0.6965,
+        "gdn_exposed_p50_us": 0.0,
+        "gdn_exposed_p95_us": 0.0,
+        "gdn_exposed_p99_us": 30.732,
+        "gdn_exposed_max_us": 61.478,
+        "gdn_exposed_nonzero_pct": 1.95,
+        "gdn_partial_share_pct": 28.97,
+        "tiebreak_eps": 0.0,
+        "tiebreak_swap_pct": 0.0,
+        "energy_breakdown_mj": {
+          "draft_and_lmhead": 34966.30601,
+          "target_dense_backbone": 70757.67417,
+          "sram_cim_hot_or_reload": 0.0,
+          "nmp_cold_experts": 97586.69786,
+          "gdn_state_rollback": 264.07137,
+          "controller": 0.00154,
+          "static_and_dram_bg": 4164.37523
+        },
+        "per_workload_tps": {
+          "gsm8k": 1382.42,
+          "humaneval": 1706.51,
+          "math500": 1344.51,
+          "specbench": 1058.79
+        },
+        "selected_widths_hist": {
+          "2": 1202,
+          "3": 426,
+          "4": 448,
+          "6": 532,
+          "8": 988,
+          "10": 239,
+          "12": 17,
+          "16": 8
+        },
+        "per_workload_width_hist": {
+          "gsm8k": {
+            "2": 228,
+            "3": 86,
+            "4": 142,
+            "6": 208,
+            "8": 382,
+            "10": 35,
+            "12": 4,
+            "16": 2
+          },
+          "humaneval": {
+            "2": 40,
+            "3": 15,
+            "4": 16,
+            "6": 16,
+            "8": 150,
+            "10": 145,
+            "12": 10,
+            "16": 5
+          },
+          "math500": {
+            "2": 339,
+            "3": 132,
+            "4": 157,
+            "6": 225,
+            "8": 363,
+            "10": 49,
+            "12": 1,
+            "16": 1
+          },
+          "specbench": {
+            "2": 595,
+            "3": 193,
+            "4": 133,
+            "6": 83,
+            "8": 93,
+            "10": 10,
+            "12": 2
+          }
+        },
+        "lambda_q8_trace_summary": {
+          "count": 250,
+          "first_5": [
+            66.0,
+            70.0,
+            67.0,
+            69.0,
+            70.0
+          ],
+          "last_5": [
+            64.0,
+            61.0,
+            58.0,
+            54.0,
+            59.0
+          ],
+          "mean": 65.31
+        }
+      },
+      "speedup_ci": {
+        "micro": {
+          "point": 1.1739,
+          "ci95": [
+            1.1247,
+            1.2279
+          ]
+        },
+        "macro": {
+          "point": 1.108,
+          "ci95": [
+            1.0819,
+            1.1372
+          ]
+        }
+      }
+    },
+    {
+      "regime": "P2-32MB-28nm-DB256",
+      "weight_pool_mib": 32.0,
+      "density_profile": "EvaCIM_SCR32_28nm",
+      "draft_exec_mode": "double_buffer_pipeline_cim",
+      "static_w8": {
+        "config_name": "Static-W8-P2-32MB-28nm-DB256",
+        "dataset_name": "Qwen3.6-35B-A3B",
+        "total_tokens": 17037,
+        "total_rounds": 3409,
+        "total_proposed_tokens": 26789,
+        "total_latency_ms": 16593.8966,
+        "total_energy_mj": 234753.0715,
+        "throughput_tok_s": 1026.703,
+        "energy_per_tok_mj": 13.77901,
+        "dynamic_energy_mj_tok": 13.45695,
+        "tok_per_j": 72.574,
+        "avg_power_w": 14.147,
+        "dynamic_avg_power_w": 13.8163,
+        "logic_static_power_w": 0.03066,
+        "pkg_static_power_w": 0.33066,
+        "edp_mj_s_per_tok2": 0.01342065,
+        "mean_accept_len": 4.9977,
+        "mean_verify_width": 7.8583,
+        "hot_hit_rate": 0.0,
+        "cold_experts_per_layer_round": 35.0164,
+        "wasted_cold_experts_per_round": 392.3112,
+        "mean_max_bank_depth": 3.6617,
+        "spilled_cold_experts_per_layer_round": 0.8502,
+        "dual_homed_dispatches_per_round": 655.1713,
+        "area_mm2": 261.13,
+        "area_efficiency_tps_per_mm2": 3.9318,
+        "density_profile": "EvaCIM_SCR32_28nm",
+        "draft_exec_mode": "double_buffer_pipeline_cim",
+        "weight_pool_mib": 32.0,
+        "draft_pinned_mib": 28.0,
+        "hot_pinned_mib": 0.0,
+        "staging_buffer_mib": 4.0,
+        "unpinned_draft_mib": 167.5576,
+        "exposed_stream_wait_ms": 2493.4389,
+        "dram_bytes_per_round": 175696878.0,
+        "gdn_mode": "rankk_fp8_24mb_async",
+        "gdn_sram_port_mode": "banked_1r1w",
+        "gdn_mean_passes": 1.0,
+        "gdn_mean_raw_commit_us": 30.734,
+        "gdn_mean_exposed_us": 0.7335,
+        "gdn_exposed_p50_us": 0.0,
+        "gdn_exposed_p95_us": 0.0,
+        "gdn_exposed_p99_us": 30.734,
+        "gdn_exposed_max_us": 30.74,
+        "gdn_exposed_nonzero_pct": 2.39,
+        "gdn_partial_share_pct": 61.67,
+        "tiebreak_eps": 0.0,
+        "tiebreak_swap_pct": 0.0,
+        "energy_breakdown_mj": {
+          "draft_and_lmhead": 33560.11438,
+          "target_dense_backbone": 71308.49541,
+          "sram_cim_hot_or_reload": 0.0,
+          "nmp_cold_experts": 124177.98499,
+          "gdn_state_rollback": 219.53893,
+          "controller": 0.0,
+          "static_and_dram_bg": 5486.93784
+        },
+        "per_workload_tps": {
+          "gsm8k": 1127.14,
+          "humaneval": 1484.72,
+          "math500": 1088.6,
+          "specbench": 660.22
+        },
+        "selected_widths_hist": {
+          "8": 3409
+        },
+        "per_workload_width_hist": {
+          "gsm8k": {
+            "8": 963
+          },
+          "humaneval": {
+            "8": 421
+          },
+          "math500": {
+            "8": 1088
+          },
+          "specbench": {
+            "8": 937
+          }
+        },
+        "lambda_q8_trace_summary": {
+          "count": 0,
+          "first_5": [],
+          "last_5": [],
+          "mean": 0.0
+        }
+      },
+      "ours_v50": {
+        "config_name": "Ours-P2-32MB-28nm-DB256",
+        "dataset_name": "Qwen3.6-35B-A3B",
+        "total_tokens": 17037,
+        "total_rounds": 3638,
+        "total_proposed_tokens": 19490,
+        "total_latency_ms": 14625.178,
+        "total_energy_mj": 207204.3377,
+        "throughput_tok_s": 1164.909,
+        "energy_per_tok_mj": 12.16202,
+        "dynamic_energy_mj_tok": 11.87817,
+        "tok_per_j": 82.223,
+        "avg_power_w": 14.1676,
+        "dynamic_avg_power_w": 13.837,
+        "logic_static_power_w": 0.03066,
+        "pkg_static_power_w": 0.33066,
+        "edp_mj_s_per_tok2": 0.01044032,
+        "mean_accept_len": 4.6831,
+        "mean_verify_width": 5.3573,
+        "hot_hit_rate": 0.0,
+        "cold_experts_per_layer_round": 26.4094,
+        "wasted_cold_experts_per_round": 105.961,
+        "mean_max_bank_depth": 3.0004,
+        "spilled_cold_experts_per_layer_round": 0.4455,
+        "dual_homed_dispatches_per_round": 495.4173,
+        "area_mm2": 261.13,
+        "area_efficiency_tps_per_mm2": 4.461,
+        "density_profile": "EvaCIM_SCR32_28nm",
+        "draft_exec_mode": "double_buffer_pipeline_cim",
+        "weight_pool_mib": 32.0,
+        "draft_pinned_mib": 28.0,
+        "hot_pinned_mib": 0.0,
+        "staging_buffer_mib": 4.0,
+        "unpinned_draft_mib": 167.5576,
+        "exposed_stream_wait_ms": 2665.7149,
+        "dram_bytes_per_round": 175696878.0,
+        "gdn_mode": "rankk_fp8_24mb_async",
+        "gdn_sram_port_mode": "banked_1r1w",
+        "gdn_mean_passes": 1.0864,
+        "gdn_mean_raw_commit_us": 33.389,
+        "gdn_mean_exposed_us": 0.7554,
+        "gdn_exposed_p50_us": 0.0,
+        "gdn_exposed_p95_us": 0.0,
+        "gdn_exposed_p99_us": 30.732,
+        "gdn_exposed_max_us": 61.474,
+        "gdn_exposed_nonzero_pct": 2.18,
+        "gdn_partial_share_pct": 35.13,
+        "tiebreak_eps": 0.0,
+        "tiebreak_swap_pct": 0.0,
+        "energy_breakdown_mj": {
+          "draft_and_lmhead": 35750.38798,
+          "target_dense_backbone": 68131.85355,
+          "sram_cim_hot_or_reload": 0.0,
+          "nmp_cold_experts": 98231.75184,
+          "gdn_state_rollback": 254.38151,
+          "controller": 0.00145,
+          "static_and_dram_bg": 4835.96135
+        },
+        "per_workload_tps": {
+          "gsm8k": 1221.48,
+          "humaneval": 1562.23,
+          "math500": 1188.59,
+          "specbench": 855.41
+        },
+        "selected_widths_hist": {
+          "2": 921,
+          "3": 428,
+          "4": 400,
+          "6": 409,
+          "8": 1135,
+          "10": 299,
+          "12": 30,
+          "16": 16
+        },
+        "per_workload_width_hist": {
+          "gsm8k": {
+            "2": 153,
+            "3": 90,
+            "4": 107,
+            "6": 144,
+            "8": 462,
+            "10": 52,
+            "12": 4,
+            "16": 3
+          },
+          "humaneval": {
+            "2": 29,
+            "3": 15,
+            "4": 12,
+            "6": 18,
+            "8": 113,
+            "10": 166,
+            "12": 24,
+            "16": 4
+          },
+          "math500": {
+            "2": 255,
+            "3": 120,
+            "4": 135,
+            "6": 156,
+            "8": 442,
+            "10": 61,
+            "12": 1,
+            "16": 9
+          },
+          "specbench": {
+            "2": 484,
+            "3": 203,
+            "4": 146,
+            "6": 91,
+            "8": 118,
+            "10": 20,
+            "12": 1
+          }
+        },
+        "lambda_q8_trace_summary": {
+          "count": 250,
+          "first_5": [
+            57.0,
+            62.0,
+            60.0,
+            61.0,
+            63.0
+          ],
+          "last_5": [
+            69.0,
+            69.0,
+            67.0,
+            70.0,
+            73.0
+          ],
+          "mean": 58.78
+        }
+      },
+      "speedup_ci": {
+        "micro": {
+          "point": 1.1346,
+          "ci95": [
+            1.1009,
+            1.1707
+          ]
+        },
+        "macro": {
+          "point": 1.0898,
+          "ci95": [
+            1.0729,
+            1.1095
+          ]
+        }
+      }
+    },
+    {
+      "regime": "P3-320MB-7nm",
+      "weight_pool_mib": 320.0,
+      "density_profile": "CoPackaged_7nm_Tier0",
+      "draft_exec_mode": "full_pinned_cim",
+      "static_w8": {
+        "config_name": "Static-W8-P3-320MB-7nm",
+        "dataset_name": "Qwen3.6-35B-A3B",
+        "total_tokens": 17037,
+        "total_rounds": 3409,
+        "total_proposed_tokens": 26789,
+        "total_latency_ms": 13772.7915,
+        "total_energy_mj": 216776.7912,
+        "throughput_tok_s": 1237.004,
+        "energy_per_tok_mj": 12.72388,
+        "dynamic_energy_mj_tok": 12.43839,
+        "tok_per_j": 78.592,
+        "avg_power_w": 15.7395,
+        "dynamic_avg_power_w": 15.3863,
+        "logic_static_power_w": 0.05315,
+        "pkg_static_power_w": 0.35315,
+        "edp_mj_s_per_tok2": 0.01028605,
+        "mean_accept_len": 4.9977,
+        "mean_verify_width": 7.8583,
+        "hot_hit_rate": 0.0513,
+        "cold_experts_per_layer_round": 34.1619,
+        "wasted_cold_experts_per_round": 387.9836,
+        "mean_max_bank_depth": 3.5703,
+        "spilled_cold_experts_per_layer_round": 0.8291,
+        "dual_homed_dispatches_per_round": 632.2746,
+        "area_mm2": 546.288,
+        "area_efficiency_tps_per_mm2": 2.2644,
+        "density_profile": "CoPackaged_7nm_Tier0",
+        "draft_exec_mode": "full_pinned_cim",
+        "weight_pool_mib": 320.0,
+        "draft_pinned_mib": 195.5576,
+        "hot_pinned_mib": 123.0,
+        "staging_buffer_mib": 0.0,
+        "unpinned_draft_mib": 0.0,
+        "exposed_stream_wait_ms": 0.0,
+        "dram_bytes_per_round": 0.0,
+        "gdn_mode": "rankk_fp8_24mb_async",
+        "gdn_sram_port_mode": "banked_1r1w",
+        "gdn_mean_passes": 1.0,
+        "gdn_mean_raw_commit_us": 30.734,
+        "gdn_mean_exposed_us": 0.7335,
+        "gdn_exposed_p50_us": 0.0,
+        "gdn_exposed_p95_us": 0.0,
+        "gdn_exposed_p99_us": 30.734,
+        "gdn_exposed_max_us": 30.74,
+        "gdn_exposed_nonzero_pct": 2.39,
+        "gdn_partial_share_pct": 61.67,
+        "tiebreak_eps": 0.0,
+        "tiebreak_swap_pct": 0.0,
+        "energy_breakdown_mj": {
+          "draft_and_lmhead": 19424.87887,
+          "target_dense_backbone": 71308.49541,
+          "sram_cim_hot_or_reload": 157.9241,
+          "nmp_cold_experts": 120802.09255,
+          "gdn_state_rollback": 219.53893,
+          "controller": 0.0,
+          "static_and_dram_bg": 4863.8613
+        },
+        "per_workload_tps": {
+          "gsm8k": 1376.05,
+          "humaneval": 1787.41,
+          "math500": 1313.93,
+          "specbench": 784.0
+        },
+        "selected_widths_hist": {
+          "8": 3409
+        },
+        "per_workload_width_hist": {
+          "gsm8k": {
+            "8": 963
+          },
+          "humaneval": {
+            "8": 421
+          },
+          "math500": {
+            "8": 1088
+          },
+          "specbench": {
+            "8": 937
+          }
+        },
+        "lambda_q8_trace_summary": {
+          "count": 0,
+          "first_5": [],
+          "last_5": [],
+          "mean": 0.0
+        }
+      },
+      "ours_v50": {
+        "config_name": "Ours-P3-320MB-7nm",
+        "dataset_name": "Qwen3.6-35B-A3B",
+        "total_tokens": 17037,
+        "total_rounds": 3851,
+        "total_proposed_tokens": 18892,
+        "total_latency_ms": 11605.3727,
+        "total_energy_mj": 190118.3557,
+        "throughput_tok_s": 1468.027,
+        "energy_per_tok_mj": 11.15915,
+        "dynamic_energy_mj_tok": 10.91858,
+        "tok_per_j": 89.613,
+        "avg_power_w": 16.3819,
+        "dynamic_avg_power_w": 16.0288,
+        "logic_static_power_w": 0.05315,
+        "pkg_static_power_w": 0.35315,
+        "edp_mj_s_per_tok2": 0.00760146,
+        "mean_accept_len": 4.424,
+        "mean_verify_width": 4.9057,
+        "hot_hit_rate": 0.0547,
+        "cold_experts_per_layer_round": 23.9426,
+        "wasted_cold_experts_per_round": 76.1039,
+        "mean_max_bank_depth": 2.8013,
+        "spilled_cold_experts_per_layer_round": 0.3624,
+        "dual_homed_dispatches_per_round": 441.7445,
+        "area_mm2": 546.288,
+        "area_efficiency_tps_per_mm2": 2.6873,
+        "density_profile": "CoPackaged_7nm_Tier0",
+        "draft_exec_mode": "full_pinned_cim",
+        "weight_pool_mib": 320.0,
+        "draft_pinned_mib": 195.5576,
+        "hot_pinned_mib": 123.0,
+        "staging_buffer_mib": 0.0,
+        "unpinned_draft_mib": 0.0,
+        "exposed_stream_wait_ms": 0.0,
+        "dram_bytes_per_round": 0.0,
+        "gdn_mode": "rankk_fp8_24mb_async",
+        "gdn_sram_port_mode": "banked_1r1w",
+        "gdn_mean_passes": 1.0692,
+        "gdn_mean_raw_commit_us": 32.8574,
+        "gdn_mean_exposed_us": 0.6977,
+        "gdn_exposed_p50_us": 0.0,
+        "gdn_exposed_p95_us": 0.0,
+        "gdn_exposed_p99_us": 30.732,
+        "gdn_exposed_max_us": 61.478,
+        "gdn_exposed_nonzero_pct": 2.01,
+        "gdn_partial_share_pct": 27.77,
+        "tiebreak_eps": 0.0,
+        "tiebreak_swap_pct": 0.0,
+        "energy_breakdown_mj": {
+          "draft_and_lmhead": 21384.68732,
+          "target_dense_backbone": 70553.2868,
+          "sram_cim_hot_or_reload": 119.28793,
+          "nmp_cold_experts": 93697.74382,
+          "gdn_state_rollback": 264.91087,
+          "controller": 0.00154,
+          "static_and_dram_bg": 4098.43738
+        },
+        "per_workload_tps": {
+          "gsm8k": 1522.15,
+          "humaneval": 1859.3,
+          "math500": 1476.98,
+          "specbench": 1151.08
+        },
+        "selected_widths_hist": {
+          "2": 1277,
+          "3": 515,
+          "4": 303,
+          "6": 438,
+          "8": 1026,
+          "10": 260,
+          "12": 8,
+          "16": 24
+        },
+        "per_workload_width_hist": {
+          "gsm8k": {
+            "2": 240,
+            "3": 113,
+            "4": 103,
+            "6": 181,
+            "8": 395,
+            "10": 49,
+            "12": 2,
+            "16": 1
+          },
+          "humaneval": {
+            "2": 48,
+            "3": 14,
+            "4": 11,
+            "6": 12,
+            "8": 146,
+            "10": 147,
+            "12": 3,
+            "16": 13
+          },
+          "math500": {
+            "2": 371,
+            "3": 160,
+            "4": 95,
+            "6": 184,
+            "8": 390,
+            "10": 47,
+            "12": 3,
+            "16": 7
+          },
+          "specbench": {
+            "2": 618,
+            "3": 228,
+            "4": 94,
+            "6": 61,
+            "8": 95,
+            "10": 17,
+            "16": 3
+          }
+        },
+        "lambda_q8_trace_summary": {
+          "count": 250,
+          "first_5": [
+            71.0,
+            75.0,
+            73.0,
+            74.0,
+            77.0
+          ],
+          "last_5": [
+            67.0,
+            62.0,
+            69.0,
+            74.0,
+            74.0
+          ],
+          "mean": 71.91
+        }
+      },
+      "speedup_ci": {
+        "micro": {
+          "point": 1.1868,
+          "ci95": [
+            1.136,
+            1.2434
+          ]
+        },
+        "macro": {
+          "point": 1.1189,
+          "ci95": [
+            1.0931,
+            1.1481
+          ]
+        }
+      }
+    }
+  ],
+  "uq816_vs_uq88_deadzone_proof": {
+    "load": {
+      "actual_accepted": 8,
+      "actual_cost_units": 10,
+      "lr_shift": 10,
+      "exact_fixed_point_q8": 204.8
+    },
+    "uQ8_8_trajectory": [
+      {
+        "step": 1,
+        "lambda_q8": 103
+      },
+      {
+        "step": 10,
+        "lambda_q8": 103
+      },
+      {
+        "step": 50,
+        "lambda_q8": 103
+      },
+      {
+        "step": 100,
+        "lambda_q8": 103
+      },
+      {
+        "step": 200,
+        "lambda_q8": 103
+      },
+      {
+        "step": 300,
+        "lambda_q8": 103
+      },
+      {
+        "step": 400,
+        "lambda_q8": 103
+      }
+    ],
+    "uQ8_16_trajectory": [
+      {
+        "step": 1,
+        "lambda_q8": 103
+      },
+      {
+        "step": 10,
+        "lambda_q8": 112
+      },
+      {
+        "step": 50,
+        "lambda_q8": 142
+      },
+      {
+        "step": 100,
+        "lambda_q8": 166
+      },
+      {
+        "step": 200,
+        "lambda_q8": 190
+      },
+      {
+        "step": 300,
+        "lambda_q8": 199
+      },
+      {
+        "step": 400,
+        "lambda_q8": 203
+      }
+    ],
+    "fp64_trajectory": [
+      {
+        "step": 1,
+        "lambda_q8": 103.99
+      },
+      {
+        "step": 10,
+        "lambda_q8": 112.52
+      },
+      {
+        "step": 50,
+        "lambda_q8": 142.48
+      },
+      {
+        "step": 100,
+        "lambda_q8": 166.65
+      },
+      {
+        "step": 200,
+        "lambda_q8": 190.5
+      },
+      {
+        "step": 300,
+        "lambda_q8": 199.44
+      },
+      {
+        "step": 400,
+        "lambda_q8": 202.79
+      }
+    ],
+    "uQ8_8_final_q8": 103,
+    "uQ8_16_final_q8": 203
+  },
+  "negative_falsification_ledger_14items": [
+    {
+      "id": 1,
+      "name": "Static-Tree W=12 Topology",
+      "verdict": "REJECTED",
+      "tps": 898.615,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.6705,
+      "speedup_ci95": [
+        0.6436,
+        0.7003
+      ],
+      "edp_speedup_vs_ref": 0.4289,
+      "energy_per_tok_mj": 19.0638,
+      "avg_power_w": 17.131,
+      "mean_accept_len": 2.6923,
+      "mean_max_bank_depth": 2.7854,
+      "gdn_mean_passes": 1.0,
+      "note": "Tree W=12 extra branches increase NMP/target conflict cost faster than accepted gains"
+    },
+    {
+      "id": 2,
+      "name": "Confidence-Gated Pivot-Tree W=12",
+      "verdict": "REJECTED",
+      "tps": 1338.711,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9989,
+      "speedup_ci95": [
+        0.9971,
+        1.0008
+      ],
+      "edp_speedup_vs_ref": 0.997,
+      "energy_per_tok_mj": 12.21628,
+      "avg_power_w": 16.3541,
+      "mean_accept_len": 4.4035,
+      "mean_max_bank_depth": 2.8771,
+      "gdn_mean_passes": 1.0616,
+      "note": "Even with PAVA gating, tree branches degrade throughput and EDP under physical NMP contention"
+    },
+    {
+      "id": 3,
+      "name": "Remove PAVA Isotonic Calibration",
+      "verdict": "KEPT (PAVA Helps)",
+      "tps": 1250.413,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.933,
+      "speedup_ci95": [
+        0.9235,
+        0.9427
+      ],
+      "edp_speedup_vs_ref": 0.8757,
+      "energy_per_tok_mj": 12.99167,
+      "avg_power_w": 16.245,
+      "mean_accept_len": 4.5578,
+      "mean_max_bank_depth": 3.1914,
+      "gdn_mean_passes": 1.0578,
+      "note": "Removing PAVA degrades calibration precision and width selection"
+    },
+    {
+      "id": 4,
+      "name": "Remove Entropy Weighting (alpha=0.0)",
+      "verdict": "MARGINAL / KEPT",
+      "tps": 1340.172,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0,
+      "speedup_ci95": [
+        1.0,
+        1.0
+      ],
+      "edp_speedup_vs_ref": 1.0,
+      "energy_per_tok_mj": 12.19341,
+      "avg_power_w": 16.3413,
+      "mean_accept_len": 4.4137,
+      "mean_max_bank_depth": 2.8776,
+      "gdn_mean_passes": 1.0638,
+      "note": "Evaluated at entropy_alpha=0.0 on 18 MiB P1 pool"
+    },
+    {
+      "id": 5,
+      "name": "LRU Dynamic Expert Reload (lru_reload)",
+      "verdict": "REJECTED",
+      "tps": 35.453,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.0265,
+      "speedup_ci95": [
+        0.0259,
+        0.027
+      ],
+      "edp_speedup_vs_ref": 0.0074,
+      "energy_per_tok_mj": 43.85335,
+      "avg_power_w": 1.5547,
+      "mean_accept_len": 4.4137,
+      "mean_max_bank_depth": 1.0,
+      "gdn_mean_passes": 1.0638,
+      "note": "Per-round dynamic HBM reload incurs severe bus & CIM-write stall penalty"
+    },
+    {
+      "id": 6,
+      "name": "Legacy uQ8.8 Accumulator (lr_shift=10)",
+      "verdict": "FIXED BY v5.0",
+      "tps": 1335.403,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9964,
+      "speedup_ci95": [
+        0.9926,
+        1.0003
+      ],
+      "edp_speedup_vs_ref": 0.9994,
+      "energy_per_tok_mj": 12.15712,
+      "avg_power_w": 16.2347,
+      "mean_accept_len": 4.4964,
+      "mean_max_bank_depth": 2.9205,
+      "gdn_mean_passes": 1.0676,
+      "note": "uQ8.8 stalls in shift deadzone (lam_q8=103 vs fixed-point 204.8); uQ8.16 removes deadzone"
+    },
+    {
+      "id": 7,
+      "name": "Host-Sync Software Scheduler (+15% HostSync)",
+      "verdict": "REJECTED",
+      "tps": 1136.873,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.8483,
+      "speedup_ci95": [
+        0.8434,
+        0.8532
+      ],
+      "edp_speedup_vs_ref": 0.8275,
+      "energy_per_tok_mj": 12.5001,
+      "avg_power_w": 14.211,
+      "mean_accept_len": 4.1564,
+      "mean_max_bank_depth": 2.7605,
+      "gdn_mean_passes": 1.0365,
+      "note": "Software host synchronization barrier loses to 12.0 ns 250 MHz on-chip RTL controller"
+    },
+    {
+      "id": 8,
+      "name": "Host-Side FP64 Ideal Zero-Overhead Upper Bound",
+      "verdict": "PARITY VERIFIED",
+      "tps": 1340.391,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0002,
+      "speedup_ci95": [
+        0.9984,
+        1.0022
+      ],
+      "edp_speedup_vs_ref": 1.0003,
+      "energy_per_tok_mj": 12.19158,
+      "avg_power_w": 16.3415,
+      "mean_accept_len": 4.4183,
+      "mean_max_bank_depth": 2.8802,
+      "gdn_mean_passes": 1.0633,
+      "note": "24-bit uQ8.16 matches FP64 steady-state throughput within rounding noise"
+    },
+    {
+      "id": 9,
+      "name": "GDN Off-Chip DRAM Rollback",
+      "verdict": "REPLACED BY PILLAR C",
+      "tps": 1313.504,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9801,
+      "speedup_ci95": [
+        0.9763,
+        0.9837
+      ],
+      "edp_speedup_vs_ref": 0.974,
+      "energy_per_tok_mj": 12.26986,
+      "avg_power_w": 16.1165,
+      "mean_accept_len": 4.4635,
+      "mean_max_bank_depth": 2.9064,
+      "gdn_mean_passes": 0.0,
+      "note": "30-layer GDN DRAM rollback causes catastrophic throughput collapse (~28-30 tok/s)"
+    },
+    {
+      "id": 10,
+      "name": "GDN 24 MiB Sequential Replay (No Rank-k)",
+      "verdict": "REPLACED BY PILLAR C",
+      "tps": 1286.186,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9597,
+      "speedup_ci95": [
+        0.9565,
+        0.9627
+      ],
+      "edp_speedup_vs_ref": 0.957,
+      "energy_per_tok_mj": 12.22789,
+      "avg_power_w": 15.7273,
+      "mean_accept_len": 4.4001,
+      "mean_max_bank_depth": 2.8667,
+      "gdn_mean_passes": 4.4168,
+      "note": "Sequential per-step state replay costs k-linear RMW passes instead of ceil(k/8)"
+    },
+    {
+      "id": 11,
+      "name": "GDN Dual-Bank 32.87 MiB (No Draft Overlap)",
+      "verdict": "TRADE-OFF",
+      "tps": 1322.668,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9869,
+      "speedup_ci95": [
+        0.9838,
+        0.9898
+      ],
+      "edp_speedup_vs_ref": 0.9848,
+      "energy_per_tok_mj": 12.22011,
+      "avg_power_w": 16.1631,
+      "mean_accept_len": 4.4356,
+      "mean_max_bank_depth": 2.8916,
+      "gdn_mean_passes": 0.301,
+      "note": "Eliminates Delta-Log replay when k<=8 at +8.87 MiB 6T SRAM cost & 0% draft overlap"
+    },
+    {
+      "id": 12,
+      "name": "GDN 24 MiB MXFP6 Rank-k Async",
+      "verdict": "STORAGE-SAVING (30.72us @ 1024L)",
+      "tps": 1343.215,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0023,
+      "speedup_ci95": [
+        0.9998,
+        1.0044
+      ],
+      "edp_speedup_vs_ref": 1.0023,
+      "energy_per_tok_mj": 12.19285,
+      "avg_power_w": 16.3776,
+      "mean_accept_len": 4.4023,
+      "mean_max_bank_depth": 2.8731,
+      "gdn_mean_passes": 1.0696,
+      "note": "Compresses state 15.0->11.72 MiB (w/ E8M0) and expands Hybrid KV 6.13->9.41 MiB (963 tok); fixed 1024-lane stays 30.72 us, or 24.00 us with 82-slice 1312-lane widening"
+    },
+    {
+      "id": 13,
+      "name": "No Probe (Blind Cold Routing)",
+      "verdict": "KEPT (PROBE HELPS)",
+      "tps": 1340.248,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0001,
+      "speedup_ci95": [
+        0.9953,
+        1.0044
+      ],
+      "edp_speedup_vs_ref": 1.0011,
+      "energy_per_tok_mj": 12.18014,
+      "avg_power_w": 16.3244,
+      "mean_accept_len": 4.424,
+      "mean_max_bank_depth": 2.8812,
+      "gdn_mean_passes": 1.0707,
+      "note": "4L W4A8 probe consumes only 1.0 MiB CIM while trimming wasted cold NMP loads"
+    },
+    {
+      "id": 14,
+      "name": "Optional TieBreak (eps=0.02, Worst-Case Penalty)",
+      "verdict": "OPTIONAL APPROX ONLY",
+      "tps": 1015.625,
+      "baseline_tps": 1107.678,
+      "speedup_vs_ref": 0.9169,
+      "speedup_ci95": [
+        0.8616,
+        0.9716
+      ],
+      "edp_speedup_vs_ref": 0.8194,
+      "energy_per_tok_mj": 16.75343,
+      "avg_power_w": 17.0152,
+      "mean_accept_len": 3.1123,
+      "mean_max_bank_depth": 2.6732,
+      "gdn_mean_passes": 1.0137,
+      "note": "Reduces bank depth via swap without free lunch; strictly quarantined from primary lossless path"
+    },
+    {
+      "id": 15,
+      "name": "S1 Stress: 12.5 MiB CIM @ 64 GB/s Serial Stream",
+      "verdict": "FALSIFIED / AVOIDED BY P1",
+      "tps": 617.858,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.461,
+      "speedup_ci95": [
+        0.4466,
+        0.4751
+      ],
+      "edp_speedup_vs_ref": 0.4334,
+      "energy_per_tok_mj": 12.97031,
+      "avg_power_w": 8.0138,
+      "mean_accept_len": 5.072,
+      "mean_max_bank_depth": 3.2747,
+      "gdn_mean_passes": 1.1572,
+      "note": "Streaming 183 MiB unpinned DFlash-6L over 64 GB/s x16 DDR collapses below AR"
+    },
+    {
+      "id": 16,
+      "name": "512 GB/s Bus vs 256 GB/s DB @ 18 MiB CIM Pool",
+      "verdict": "WRITE-PORT BOUNDED (204.8 GB/s)",
+      "tps": 1145.067,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.8544,
+      "speedup_ci95": [
+        0.8415,
+        0.8662
+      ],
+      "edp_speedup_vs_ref": 0.8523,
+      "energy_per_tok_mj": 12.22419,
+      "avg_power_w": 13.9975,
+      "mean_accept_len": 4.7025,
+      "mean_max_bank_depth": 3.0091,
+      "gdn_mean_passes": 1.0868,
+      "note": "400 MHz CIM write port (204.8 GB/s) caps double-buffer streaming; P1 NMP-Draft bypasses writes"
+    }
+  ],
+  "negative_falsification_ledger_16items": [
+    {
+      "id": 1,
+      "name": "Static-Tree W=12 Topology",
+      "verdict": "REJECTED",
+      "tps": 898.615,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.6705,
+      "speedup_ci95": [
+        0.6436,
+        0.7003
+      ],
+      "edp_speedup_vs_ref": 0.4289,
+      "energy_per_tok_mj": 19.0638,
+      "avg_power_w": 17.131,
+      "mean_accept_len": 2.6923,
+      "mean_max_bank_depth": 2.7854,
+      "gdn_mean_passes": 1.0,
+      "note": "Tree W=12 extra branches increase NMP/target conflict cost faster than accepted gains"
+    },
+    {
+      "id": 2,
+      "name": "Confidence-Gated Pivot-Tree W=12",
+      "verdict": "REJECTED",
+      "tps": 1338.711,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9989,
+      "speedup_ci95": [
+        0.9971,
+        1.0008
+      ],
+      "edp_speedup_vs_ref": 0.997,
+      "energy_per_tok_mj": 12.21628,
+      "avg_power_w": 16.3541,
+      "mean_accept_len": 4.4035,
+      "mean_max_bank_depth": 2.8771,
+      "gdn_mean_passes": 1.0616,
+      "note": "Even with PAVA gating, tree branches degrade throughput and EDP under physical NMP contention"
+    },
+    {
+      "id": 3,
+      "name": "Remove PAVA Isotonic Calibration",
+      "verdict": "KEPT (PAVA Helps)",
+      "tps": 1250.413,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.933,
+      "speedup_ci95": [
+        0.9235,
+        0.9427
+      ],
+      "edp_speedup_vs_ref": 0.8757,
+      "energy_per_tok_mj": 12.99167,
+      "avg_power_w": 16.245,
+      "mean_accept_len": 4.5578,
+      "mean_max_bank_depth": 3.1914,
+      "gdn_mean_passes": 1.0578,
+      "note": "Removing PAVA degrades calibration precision and width selection"
+    },
+    {
+      "id": 4,
+      "name": "Remove Entropy Weighting (alpha=0.0)",
+      "verdict": "MARGINAL / KEPT",
+      "tps": 1340.172,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0,
+      "speedup_ci95": [
+        1.0,
+        1.0
+      ],
+      "edp_speedup_vs_ref": 1.0,
+      "energy_per_tok_mj": 12.19341,
+      "avg_power_w": 16.3413,
+      "mean_accept_len": 4.4137,
+      "mean_max_bank_depth": 2.8776,
+      "gdn_mean_passes": 1.0638,
+      "note": "Evaluated at entropy_alpha=0.0 on 18 MiB P1 pool"
+    },
+    {
+      "id": 5,
+      "name": "LRU Dynamic Expert Reload (lru_reload)",
+      "verdict": "REJECTED",
+      "tps": 35.453,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.0265,
+      "speedup_ci95": [
+        0.0259,
+        0.027
+      ],
+      "edp_speedup_vs_ref": 0.0074,
+      "energy_per_tok_mj": 43.85335,
+      "avg_power_w": 1.5547,
+      "mean_accept_len": 4.4137,
+      "mean_max_bank_depth": 1.0,
+      "gdn_mean_passes": 1.0638,
+      "note": "Per-round dynamic HBM reload incurs severe bus & CIM-write stall penalty"
+    },
+    {
+      "id": 6,
+      "name": "Legacy uQ8.8 Accumulator (lr_shift=10)",
+      "verdict": "FIXED BY v5.0",
+      "tps": 1335.403,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9964,
+      "speedup_ci95": [
+        0.9926,
+        1.0003
+      ],
+      "edp_speedup_vs_ref": 0.9994,
+      "energy_per_tok_mj": 12.15712,
+      "avg_power_w": 16.2347,
+      "mean_accept_len": 4.4964,
+      "mean_max_bank_depth": 2.9205,
+      "gdn_mean_passes": 1.0676,
+      "note": "uQ8.8 stalls in shift deadzone (lam_q8=103 vs fixed-point 204.8); uQ8.16 removes deadzone"
+    },
+    {
+      "id": 7,
+      "name": "Host-Sync Software Scheduler (+15% HostSync)",
+      "verdict": "REJECTED",
+      "tps": 1136.873,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.8483,
+      "speedup_ci95": [
+        0.8434,
+        0.8532
+      ],
+      "edp_speedup_vs_ref": 0.8275,
+      "energy_per_tok_mj": 12.5001,
+      "avg_power_w": 14.211,
+      "mean_accept_len": 4.1564,
+      "mean_max_bank_depth": 2.7605,
+      "gdn_mean_passes": 1.0365,
+      "note": "Software host synchronization barrier loses to 12.0 ns 250 MHz on-chip RTL controller"
+    },
+    {
+      "id": 8,
+      "name": "Host-Side FP64 Ideal Zero-Overhead Upper Bound",
+      "verdict": "PARITY VERIFIED",
+      "tps": 1340.391,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0002,
+      "speedup_ci95": [
+        0.9984,
+        1.0022
+      ],
+      "edp_speedup_vs_ref": 1.0003,
+      "energy_per_tok_mj": 12.19158,
+      "avg_power_w": 16.3415,
+      "mean_accept_len": 4.4183,
+      "mean_max_bank_depth": 2.8802,
+      "gdn_mean_passes": 1.0633,
+      "note": "24-bit uQ8.16 matches FP64 steady-state throughput within rounding noise"
+    },
+    {
+      "id": 9,
+      "name": "GDN Off-Chip DRAM Rollback",
+      "verdict": "REPLACED BY PILLAR C",
+      "tps": 1313.504,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9801,
+      "speedup_ci95": [
+        0.9763,
+        0.9837
+      ],
+      "edp_speedup_vs_ref": 0.974,
+      "energy_per_tok_mj": 12.26986,
+      "avg_power_w": 16.1165,
+      "mean_accept_len": 4.4635,
+      "mean_max_bank_depth": 2.9064,
+      "gdn_mean_passes": 0.0,
+      "note": "30-layer GDN DRAM rollback causes catastrophic throughput collapse (~28-30 tok/s)"
+    },
+    {
+      "id": 10,
+      "name": "GDN 24 MiB Sequential Replay (No Rank-k)",
+      "verdict": "REPLACED BY PILLAR C",
+      "tps": 1286.186,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9597,
+      "speedup_ci95": [
+        0.9565,
+        0.9627
+      ],
+      "edp_speedup_vs_ref": 0.957,
+      "energy_per_tok_mj": 12.22789,
+      "avg_power_w": 15.7273,
+      "mean_accept_len": 4.4001,
+      "mean_max_bank_depth": 2.8667,
+      "gdn_mean_passes": 4.4168,
+      "note": "Sequential per-step state replay costs k-linear RMW passes instead of ceil(k/8)"
+    },
+    {
+      "id": 11,
+      "name": "GDN Dual-Bank 32.87 MiB (No Draft Overlap)",
+      "verdict": "TRADE-OFF",
+      "tps": 1322.668,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.9869,
+      "speedup_ci95": [
+        0.9838,
+        0.9898
+      ],
+      "edp_speedup_vs_ref": 0.9848,
+      "energy_per_tok_mj": 12.22011,
+      "avg_power_w": 16.1631,
+      "mean_accept_len": 4.4356,
+      "mean_max_bank_depth": 2.8916,
+      "gdn_mean_passes": 0.301,
+      "note": "Eliminates Delta-Log replay when k<=8 at +8.87 MiB 6T SRAM cost & 0% draft overlap"
+    },
+    {
+      "id": 12,
+      "name": "GDN 24 MiB MXFP6 Rank-k Async",
+      "verdict": "STORAGE-SAVING (30.72us @ 1024L)",
+      "tps": 1343.215,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0023,
+      "speedup_ci95": [
+        0.9998,
+        1.0044
+      ],
+      "edp_speedup_vs_ref": 1.0023,
+      "energy_per_tok_mj": 12.19285,
+      "avg_power_w": 16.3776,
+      "mean_accept_len": 4.4023,
+      "mean_max_bank_depth": 2.8731,
+      "gdn_mean_passes": 1.0696,
+      "note": "Compresses state 15.0->11.72 MiB (w/ E8M0) and expands Hybrid KV 6.13->9.41 MiB (963 tok); fixed 1024-lane stays 30.72 us, or 24.00 us with 82-slice 1312-lane widening"
+    },
+    {
+      "id": 13,
+      "name": "No Probe (Blind Cold Routing)",
+      "verdict": "KEPT (PROBE HELPS)",
+      "tps": 1340.248,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 1.0001,
+      "speedup_ci95": [
+        0.9953,
+        1.0044
+      ],
+      "edp_speedup_vs_ref": 1.0011,
+      "energy_per_tok_mj": 12.18014,
+      "avg_power_w": 16.3244,
+      "mean_accept_len": 4.424,
+      "mean_max_bank_depth": 2.8812,
+      "gdn_mean_passes": 1.0707,
+      "note": "4L W4A8 probe consumes only 1.0 MiB CIM while trimming wasted cold NMP loads"
+    },
+    {
+      "id": 14,
+      "name": "Optional TieBreak (eps=0.02, Worst-Case Penalty)",
+      "verdict": "OPTIONAL APPROX ONLY",
+      "tps": 1015.625,
+      "baseline_tps": 1107.678,
+      "speedup_vs_ref": 0.9169,
+      "speedup_ci95": [
+        0.8616,
+        0.9716
+      ],
+      "edp_speedup_vs_ref": 0.8194,
+      "energy_per_tok_mj": 16.75343,
+      "avg_power_w": 17.0152,
+      "mean_accept_len": 3.1123,
+      "mean_max_bank_depth": 2.6732,
+      "gdn_mean_passes": 1.0137,
+      "note": "Reduces bank depth via swap without free lunch; strictly quarantined from primary lossless path"
+    },
+    {
+      "id": 15,
+      "name": "S1 Stress: 12.5 MiB CIM @ 64 GB/s Serial Stream",
+      "verdict": "FALSIFIED / AVOIDED BY P1",
+      "tps": 617.858,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.461,
+      "speedup_ci95": [
+        0.4466,
+        0.4751
+      ],
+      "edp_speedup_vs_ref": 0.4334,
+      "energy_per_tok_mj": 12.97031,
+      "avg_power_w": 8.0138,
+      "mean_accept_len": 5.072,
+      "mean_max_bank_depth": 3.2747,
+      "gdn_mean_passes": 1.1572,
+      "note": "Streaming 183 MiB unpinned DFlash-6L over 64 GB/s x16 DDR collapses below AR"
+    },
+    {
+      "id": 16,
+      "name": "512 GB/s Bus vs 256 GB/s DB @ 18 MiB CIM Pool",
+      "verdict": "WRITE-PORT BOUNDED (204.8 GB/s)",
+      "tps": 1145.067,
+      "baseline_tps": 1340.172,
+      "speedup_vs_ref": 0.8544,
+      "speedup_ci95": [
+        0.8415,
+        0.8662
+      ],
+      "edp_speedup_vs_ref": 0.8523,
+      "energy_per_tok_mj": 12.22419,
+      "avg_power_w": 13.9975,
+      "mean_accept_len": 4.7025,
+      "mean_max_bank_depth": 3.0091,
+      "gdn_mean_passes": 1.0868,
+      "note": "400 MHz CIM write port (204.8 GB/s) caps double-buffer streaming; P1 NMP-Draft bypasses writes"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "simulator": "V50UnifiedSimulator (physically recalibrated EvaCIM_SCR32_28nm P1)",
+  "elapsed_sec": 338.31,
+  "cached_unique_evaluations": 228,
+  "files_generated": [
+    "exp1_draft_paradigm_and_gdn_physics.json",
+    "exp2_moe_locality_and_w4a8_probes.json",
+    "exp3_main_e2e_unified_3models.json",
+    "exp4_unified_ablation_and_falsification.json",
+    "exp5_hardware_dse_and_granularity.json",
+    "exp6_macro_ee_and_area_breakdown.json",
+    "exp7_pillar_b_live_model_pareto.json",
+    "exp8_rtl_verification_and_sensitivity.json"
+  ],
+  "headline_lossless_q36_vs_ar": {
+    "point": 1.5627,
+    "ci95": [
+      1.4963,
+      1.6281
+    ]
+  },
+  "headline_lossless_q36_vs_ar_fair": {
+    "point": 1.2747,
+    "ci95": [
+      1.2254,
+      1.3248
+    ]
+  },
+  "headline_lossless_q36_vs_b4pp": {
+    "point": 1.1739,
+    "ci95": [
+      1.1247,
+      1.2279
+    ]
+  },
+  "headline_lossless_q36_vs_wstar": {
+    "point": 1.0972,
+    "ci95": [
+      1.0788,
+      1.1177
+    ]
+  },
+  "headline_lossless_q30_vs_b4pp": {
+    "point": 1.1693,
+    "ci95": [
+      1.1217,
+      1.2222
+    ]
+  },
+  "headline_lossless_clover_vs_b4pp": {
+    "point": 0.9965,
+    "ci95": [
+      0.981,
+      1.0115
+    ]
+  },
+  "uq88_deadzone_final_q8": 103,
+  "uq816_converged_final_q8": 203
+}
