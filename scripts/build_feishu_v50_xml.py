@@ -219,7 +219,15 @@ def convert(
                 rel_out = str(p.relative_to(ROOT))
             else:
                 rel_out = str(p)
-            blocks.append(f'<img path="@./{rel_out}" caption="{xml_escape(cap)}"/>')
+            # Feishu accepts a PNG inline and the editable SVG as a file attachment.
+            if p.suffix == ".svg":
+                preview = Path(rel_out).with_suffix(".png")
+                source = Path(rel_out).with_suffix(".editable.svg") if p.with_suffix(".editable.svg").is_file() else Path(rel_out)
+                name = "Fig5-D.svg" if p.stem == "fig_hw_raprism_po2_circuit" else p.name
+                blocks.append(f'<img path="@./{xml_escape(str(preview))}" align="center" caption="{xml_escape(cap)}"/>')
+                blocks.append(f'<p><source path="@./{xml_escape(str(source))}" name="{xml_escape(name)}"/></p>')
+            else:
+                blocks.append(f'<img path="@./{rel_out}" caption="{xml_escape(cap)}"/>')
             i += 1
             continue
 

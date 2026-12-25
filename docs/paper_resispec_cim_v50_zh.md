@@ -252,7 +252,7 @@ $$\mathbf{S}_{t_0 + k} = \left(\prod_{j=1}^{k}\alpha_{t_0+j}\right)\mathbf{S}_{t
 
 ## 6. 硬件路由感知控宽调度器与可综合双核微架构实现
 
-![图 5: 两级抗库冲突仲裁器（nmp_po2_spill_arbiter_v5）与 3 级无乘法器平衡流水线（ra_prism_v5_ctrl）及 24-bit uQ8.16 定点反馈电路](paper_figures_v50/fig_hw_raprism_po2_circuit.png)
+![图 5: 两级抗库冲突仲裁器（nmp_po2_spill_arbiter_v5）与 3 级无乘法器平衡流水线（ra_prism_v5_ctrl）及 24-bit uQ8.16 定点反馈电路](paper_figures_v50/fig_hw_raprism_po2_circuit.svg)
 
 ![图 6: 双核心 RTL Yosys 综合逻辑级数、uQ8.16 消除截断死区轨迹及闭环 Rank-k Q7 精度扫频](paper_figures_v50/fig4_dual_rtl_pipeline_and_uq816_convergence.png)
 

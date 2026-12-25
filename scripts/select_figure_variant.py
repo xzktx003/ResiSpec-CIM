@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAND = ROOT / "docs/paper_figures_candidates"
 ACTIVE_DIRS = [ROOT / "docs/paper_figures_v50", ROOT / "paper_latex/figures"]
 
+CIRCUIT = "fig_hw_raprism_po2_circuit"
 SCHEMATIC_MAP = {
     "fig1_v50_unified_architecture": {
         "A": CAND / "agy_cad_hw/fig01_system_arch_cad",
@@ -25,10 +26,11 @@ SCHEMATIC_MAP = {
         "D": CAND / "ai_schematics/fig02_gdn_datapath_ai_g0",
         "D2": CAND / "ai_schematics/fig02_gdn_D/D2",
     },
-    "fig_hw_raprism_po2_circuit": {
+    CIRCUIT: {
         "A": CAND / "agy_cad_hw/fig05_raprism_circuit_cad",
         "B": CAND / "codex_hw/fig05_raprism_circuit_codex_isscc_v1",
         "C": CAND / "codex_hw/fig05_raprism_circuit_codex_jssc_v2",
+        "D": CAND / "ai_schematics/fig05_raprism_D/D",
     },
 }
 
@@ -64,14 +66,38 @@ def apply_choice(stem: str, variant: str) -> None:
     else:
         raise ValueError(f"Unknown figure stem: {stem}")
 
+    files = {ext: src_base.with_suffix(ext) for ext in (".png", ".pdf")}
+    if stem == CIRCUIT and variant == "D":
+        files[".png"] = src_base.with_suffix(".4x.png")
+        for ext in (".svg", ".editable.svg"):
+            files[ext] = src_base.with_suffix(ext)
+        for source in files.values():
+            if not source.is_file():
+                raise FileNotFoundError(source)
+
     for out_dir in ACTIVE_DIRS:
         if not out_dir.exists():
             continue
-        for ext in (".png", ".pdf"):
-            sp = src_base.with_suffix(ext)
+        for ext, sp in files.items():
             if sp.exists():
                 shutil.copy2(sp, out_dir / f"{stem}{ext}")
                 print(f"[OK] {stem}{ext} <- {sp.relative_to(ROOT)} -> {out_dir.relative_to(ROOT)}")
+        if stem == CIRCUIT and variant != "D":
+            # Only retire unmodified copies from an earlier D selection.
+            for ext in (".svg", ".editable.svg"):
+                dest = out_dir / f"{stem}{ext}"
+                original = SCHEMATIC_MAP[CIRCUIT]["D"].with_suffix(ext)
+                if dest.is_file() and original.is_file() and dest.read_bytes() == original.read_bytes():
+                    dest.unlink()
+
+    manuscript = ROOT / "docs/paper_resispec_cim_v50_zh.md"
+    if stem == CIRCUIT and manuscript.exists():
+        old, new = ("png", "svg") if variant == "D" else ("svg", "png")
+        prefix = f"](paper_figures_v50/{stem}."
+        md = manuscript.read_text(encoding="utf-8")
+        updated = md.replace(f"{prefix}{old})", f"{prefix}{new})")
+        if md != updated:
+            manuscript.write_text(updated, encoding="utf-8")
 
 
 def main() -> None:

@@ -18,6 +18,7 @@ ARXIV_PDF   := ResiSpec_CIM_arXiv.pdf
 BLIND_PDF   := ResiSpec_CIM_DoubleBlind.pdf
 ARXIV_TAR   := ResiSpec_CIM_arXiv_source.tar.gz
 VECTOR_FIGS := $(sort $(wildcard figures/*.pdf))
+VECTOR_SOURCES := $(sort $(wildcard $(VECTOR_FIGS:.pdf=.svg) $(VECTOR_FIGS:.pdf=.editable.svg)))
 
 .PHONY: all arxiv doubleblind tarball clean
 
@@ -41,7 +42,7 @@ doubleblind: main.tex references.bib IEEEtran.cls IEEEtran.bst $(VECTOR_FIGS)
 	sed -i 's/^\\anonymoustrue/\\anonymousfalse/' main.tex
 
 tarball: arxiv
-	tar -czf $(ARXIV_TAR) main.tex IEEEtran.cls IEEEtran.bst references.bib main.bbl $(VECTOR_FIGS)
+	tar --owner=0 --group=0 --numeric-owner -czf $(ARXIV_TAR) main.tex IEEEtran.cls IEEEtran.bst references.bib main.bbl $(VECTOR_FIGS) $(VECTOR_SOURCES)
 
 clean:
 	rm -f main.aux main.bbl main.blg main.log main.out
