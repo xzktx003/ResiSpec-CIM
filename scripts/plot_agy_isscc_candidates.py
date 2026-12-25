@@ -2225,7 +2225,7 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
     order = [
         ("seq_sram_24mb_sync", "Seq-SRAM\nSync"),
         ("rankk_fp8_sync", "Rank-k\nFP8 Sync"),
-        ("deltalog_periodic_sync_arXiv2608", "DeltaLog [59]\nPeriodic Sync"),
+        ("deltalog_periodic_sync_arXiv2608", "DeltaLog\nPeriodic Sync"),
         ("offchip_dram_sync", "Off-Chip\nDRAM Sync"),
         ("rankk_fp8_async_1RW_6T", "Rank-k Async\n(1RW-6T)"),
         ("rankk_fp8_async_Banked1R1W", "This Work\n(Banked-1R1W)"),
@@ -2289,7 +2289,7 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
             if by_n[order[i][0]]["gdn_exposed_p95_us"] == 0.0:
                 ax1.text(x[i], 0.042, "P95=0", ha="center", va="bottom", fontsize=5.9, color=st.blue_line, fontweight="bold", rotation=90, zorder=6)
 
-    # 40.0x Lower Stall Callout (DeltaLog [59] 27.85 us -> This Work Banked-1R1W 0.70 us)
+    # 40.0x Lower Stall Callout (DeltaLog 27.85 us -> This Work Banked-1R1W 0.70 us)
     stall_ratio = raw_means[2] / raw_means[5]
     x_dl = x[2] - bw
     x_tw = x[5] - bw
@@ -2304,7 +2304,7 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
     ax1.text(
         4.35,
         8.2,
-        f"{stall_ratio:.1f}x Lower Stall\nvs DeltaLog [59]",
+        f"{stall_ratio:.1f}x Lower Stall\nvs DeltaLog",
         ha="center",
         va="center",
         fontsize=7.2,
@@ -2317,7 +2317,7 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(lbls, fontsize=7.3)
     ax1.set_ylabel("Exposed GDN Commit Stall (us, log)")
-    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog [59]")
+    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog")
     style_axis(ax1, st)
     style_legend(ax1, st, loc="upper right", ncol=2, fontsize=6.9)
 

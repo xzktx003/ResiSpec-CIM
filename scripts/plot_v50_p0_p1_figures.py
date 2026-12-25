@@ -178,7 +178,7 @@ def plot_fig14_p1_audits(e11: Dict[str, Any]) -> None:
     order = [
         ("seq_sram_24mb_sync", "Seq-SRAM\nSync"),
         ("rankk_fp8_sync", "Rank-k\nFP8 Sync"),
-        ("deltalog_periodic_sync_arXiv2608", "DeltaLog [59]\nPeriodic Sync"),
+        ("deltalog_periodic_sync_arXiv2608", "DeltaLog\nPeriodic Sync"),
         ("offchip_dram_sync", "Off-Chip\nDRAM Sync"),
         ("rankk_fp8_async_1RW_6T", "Rank-k Async\n(1RW-6T)"),
         ("rankk_fp8_async_Banked1R1W", "Rank-k Async\n(Banked-1R1W)"),
@@ -208,7 +208,7 @@ def plot_fig14_p1_audits(e11: Dict[str, Any]) -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(lbls, fontsize=7.5)
     ax1.set_ylabel("Exposed GDN Commit Stall (us, log)")
-    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog [59] (Qwen3.6)")
+    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog (Qwen3.6)")
     ax1.legend(loc="upper right", fontsize=7.2)
 
     # (b) P1-2: Controller Latency vs Host-Sync Slowdown
