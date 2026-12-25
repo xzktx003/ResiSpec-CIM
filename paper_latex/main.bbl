@@ -101,20 +101,26 @@ J.~Park, K.~Lee, and J.~Park, ``{TP-DCIM}: Transposable digital {SRAM} {CIM} arc
 \bibitem{ref03_wang2026mxfpcim}
 X.~Wang, Y.~Du, X.~Si \emph{et~al.}, ``A 28nm 127.54{TFLOPS/W} {MXFP6} and 117.42{TFLOPS/W} {MXFP8} compute-in-memory macro with adaptive-preserved-bit-width and serial-dual-bit-sliding schemes,'' in \emph{Proc. IEEE Int. Solid-State Circuits Conf. (ISSCC)}, 2026.
 
+\bibitem{ref32_pan2026evict}
+L.~Pan, Z.~Tao, X.~Wang, Z.~Zhao, M.~Wang, and Y.~Zhang, ``Making every verified token count: Adaptive verification for {MoE} speculative decoding ({EVICT}),'' \emph{arXiv preprint arXiv:2605.00342}, 2026.
+
+\bibitem{ref34_wang2026hybridspec}
+H.~Wang, S.~Q. Zhang, Z.~Liu, and S.~Li, ``{HybridSpec}: Throughput-aware speculative decoding for hybrid {GDN-MoE} models,'' \emph{arXiv preprint arXiv:2611.04055}, 2026.
+
+\bibitem{ref62_kaleibar2026routingspec}
+F.~J. Kaleibar, A.~M. Zaki, H.~Ji, and M.~Litoiu, ``Routing the speculation: Expert-activation footprint as a missing dimension in {MoE} speculative decoding,'' \emph{arXiv preprint arXiv:2612.32635}, 2026.
+
+\bibitem{ref63_cao2026specfit}
+H.~Cao, X.~Li, S.~Wang, Z.~Wang, J.~Zhu, and H.~Yang, ``{SpecFit}: Not all draft tokens cost the same in offloaded {MoE} inference,'' \emph{arXiv preprint arXiv:2610.15417}, 2026.
+
 \bibitem{ref30_wang2026prism}
 X.~Wang, Y.~Chen, M.~Zhen, F.~Liu, X.~Zheng, X.~Liu, H.~Xu, and M.~Li, ``{PRISM}: Parametrically refactoring inference for speculative sampling draft models,'' in \emph{Proc. Conf. Mach. Learn. Syst. (MLSys)}, 2026.
 
 \bibitem{ref31_agrawal2024adaedl}
 S.~Agrawal, W.~Jeon, and M.~Lee, ``{AdaEDL}: Early draft stopping for speculative decoding of large language models via an entropy-based lower bound on token acceptance probability,'' \emph{arXiv preprint arXiv:2410.18351}, 2024.
 
-\bibitem{ref32_pan2026evict}
-L.~Pan, Z.~Tao, X.~Wang, Z.~Zhao, M.~Wang, and Y.~Zhang, ``Making every verified token count: Adaptive verification for {MoE} speculative decoding ({EVICT}),'' \emph{arXiv preprint arXiv:2605.00342}, 2026.
-
 \bibitem{ref33_cheng2026dspark}
 X.~Cheng, W.~Liang \emph{et~al.}, ``{DSpark}: Confidence-scheduled speculative decoding with semi-autoregressive generation,'' \emph{arXiv preprint arXiv:2607.05147}, 2026.
-
-\bibitem{ref34_wang2026hybridspec}
-H.~Wang, S.~Q. Zhang, Z.~Liu, and S.~Li, ``{HybridSpec}: Throughput-aware speculative decoding for hybrid {GDN-MoE} models,'' \emph{arXiv preprint arXiv:2611.04055}, 2026.
 
 \bibitem{ref35_zheng2026dforktree}
 Z.~Zheng, C.~Zhang, C.~Tang, and T.~Zhao, ``{DForkTree}: Accelerating speculative decoding with fork-aware block diffusion draft trees,'' \emph{arXiv preprint arXiv:2611.12356}, 2026.
@@ -122,17 +128,29 @@ Z.~Zheng, C.~Zhang, C.~Tang, and T.~Zhao, ``{DForkTree}: Accelerating speculativ
 \bibitem{ref52_dinkelbach1967fractional}
 W.~Dinkelbach, ``On nonlinear fractional programming,'' \emph{Manage. Sci.}, vol.~13, no.~7, pp. 492--498, 1967.
 
+\bibitem{ref64_yin2026coveplb}
+Z.~Yin, B.~Wan, J.~Shi, and B.~Cui, ``{Cov-EPLB}: Covariance-aware expert parallel load balancing,'' \emph{arXiv preprint arXiv:2612.28972}, 2026.
+
 \bibitem{ref42_kwon2023pagedattention}
 W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H. Yu, J.~E. Gonzalez, H.~Zhang, and I.~Stoica, ``Efficient memory management for large language model serving with {PagedAttention},'' in \emph{Proc. ACM Symp. Oper. Syst. Princ. (SOSP)}, 2023.
+
+\bibitem{ref59_lin2026deltalog}
+J.~Lin, J.~Sun, and G.~Sun, ``{DeltaLog}: Deferred materialization of recurrent states for linear attention decoding,'' \emph{arXiv preprint arXiv:2608.15533}, 2026.
+
+\bibitem{ref60_wang2026specla}
+Z.~Wang, X.~Han, Z.~Yang, F.~Liu, X.~Li, R.~Gu, S.~Zhong, and C.~Tian, ``{SpecLA}: Efficient speculative decoding for linear-attention models,'' \emph{arXiv preprint arXiv:2607.16673}, 2026.
+
+\bibitem{ref61_ghantasala2026treewy}
+S.~M. Ghantasala, ``{TreeWY}: Speculative verification for gated {DeltaNet} hybrids,'' \emph{arXiv preprint arXiv:2608.20961}, 2026.
+
+\bibitem{ref65_zou2026kvbuffer}
+L.~Zou and L.~Zhong, ``{KVBuffer}: {IO}-aware serving for linear attention,'' \emph{arXiv preprint arXiv:2605.19049}, 2026.
 
 \bibitem{ref50_brelaz1979dsatur}
 D.~Br{\'e}laz, ``New methods to color the vertices of a graph,'' \emph{Commun. ACM}, vol.~22, no.~4, pp. 251--256, 1979.
 
 \bibitem{ref49_mitzenmacher2001po2}
 M.~Mitzenmacher, ``The power of two choices in randomized load balancing,'' \emph{IEEE Trans. Parallel Distrib. Syst.}, vol.~12, no.~10, pp. 1094--1104, 2001.
-
-\bibitem{ref59_lin2026deltalog}
-J.~Lin, J.~Sun, and G.~Sun, ``{DeltaLog}: Deferred materialization of recurrent states for linear attention decoding,'' \emph{arXiv preprint arXiv:2608.15533}, 2026.
 
 \bibitem{ref41_jiang2024mixtral}
 A.~Q. Jiang \emph{et~al.}, ``Mixtral of experts,'' \emph{arXiv preprint arXiv:2401.04088}, 2024.
@@ -190,6 +208,9 @@ Y.~Yan, S.~Cao, Y.~Zhang, X.~Si, and K.~Yoshioka, ``{CARDS-MoE}: A {3-D} heterog
 
 \bibitem{ref15_li2026moespac}
 S.~Li, J.~Lin, D.~Ge, and Y.~Ye, ``{MoE-SpAc}: Efficient {MoE} inference based on speculative activation utility in heterogeneous edge scenarios,'' \emph{arXiv preprint arXiv:2603.09983}, 2026.
+
+\bibitem{ref66_ma2026ahasd}
+Z.~Ma, Z.~Fan, W.~Li, H.~Wu, F.~Zhang, X.~Ye, and W.~Li, ``{AHASD}: Asynchronous heterogeneous architecture for {LLM} adaptive drafting speculative decoding on mobile devices,'' \emph{arXiv preprint arXiv:2604.25326}, 2026.
 
 \bibitem{ref58_yu2024cambriconllm}
 Z.~Yu, S.~Liang, T.~Ma, Y.~Cai, Z.~Nan \emph{et~al.}, ``{Cambricon-LLM}: A chiplet-based hybrid architecture for on-device inference of 70b {LLM},'' \emph{arXiv preprint arXiv:2409.15654}, 2024.

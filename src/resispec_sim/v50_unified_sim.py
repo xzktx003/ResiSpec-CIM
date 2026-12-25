@@ -454,6 +454,7 @@ def eval_v50_gdn_commit(
     sram_bw_gbps: float = 512.0,
     draft_overlap_ns: float = 0.0,
     gdn_sram_port_mode: str = "banked_1r1w",
+    gdn_num_slices: int = 64,
 ) -> Tuple[float, float, int]:
     """Compute exact GDN state commit/rollback (latency_ns, energy_pj, sram_passes).
 
@@ -486,9 +487,12 @@ def eval_v50_gdn_commit(
 
     fp8_bytes = float(proj["fp8_single_state_bytes"])
     mxfp6_bytes = float(proj.get("mxfp6_single_state_bytes", 12288000))
-    fp8_pass_ns = float(proj["fp8_single_pass_lat_us_at_500mhz"]) * 1000.0 * bw_ratio * port_mult
+    eff_slices = max(1, int(gdn_num_slices))
+    slice_lat_mult = 64.0 / float(eff_slices)
+    slice_pwr_scale = float(eff_slices) / 64.0
+    fp8_pass_ns = float(proj["fp8_single_pass_lat_us_at_500mhz"]) * 1000.0 * bw_ratio * port_mult * slice_lat_mult
     # Fixed 1,024-lane MXFP6 still requires 15,360 cycles (30.72 us under 1R1W); 1,312-lane widens compute for 24.0 us
-    mxfp6_fixed_pass_ns = float(proj.get("mxfp6_single_pass_lat_us_at_500mhz", 30.72)) * 1000.0 * bw_ratio * port_mult
+    mxfp6_fixed_pass_ns = float(proj.get("mxfp6_single_pass_lat_us_at_500mhz", 30.72)) * 1000.0 * bw_ratio * port_mult * slice_lat_mult
     mxfp6_wide_pass_ns = float(proj.get("mxfp6_1312lane_pass_lat_us_at_500mhz", 24.0)) * 1000.0 * bw_ratio * port_mult
     array_pwr_mw = float(proj.get("opensta_28nm_vcd_power_mw", proj["projected_500mhz_power_mw"]))
 
@@ -499,8 +503,8 @@ def eval_v50_gdn_commit(
     # On-die SRAM RMW energy (1 read + 1 write per byte @ 0.15 pJ/bit)
     fp8_rmw_pj = 2.0 * fp8_bytes * 8.0 * 0.15 * scale
     mxfp6_rmw_pj = 2.0 * mxfp6_bytes * 8.0 * 0.15 * scale
-    fp8_arr_pj = array_pwr_mw * (fp8_pass_ns / 1000.0 / port_mult) * 1000.0 * scale
-    mxfp6_arr_pj = array_pwr_mw * 1.03 * (mxfp6_fixed_pass_ns / 1000.0 / port_mult) * 1000.0 * scale
+    fp8_arr_pj = (array_pwr_mw * slice_pwr_scale) * (fp8_pass_ns / 1000.0 / port_mult) * 1000.0 * scale
+    mxfp6_arr_pj = (array_pwr_mw * slice_pwr_scale) * 1.03 * (mxfp6_fixed_pass_ns / 1000.0 / port_mult) * 1000.0 * scale
     mxfp6_wide_arr_pj = array_pwr_mw * (82.0 / 64.0) * (mxfp6_wide_pass_ns / 1000.0 / port_mult) * 1000.0 * scale
 
     k_v = max(0, int(k_acc))
@@ -524,20 +528,37 @@ def eval_v50_gdn_commit(
         en_pj = log_write_pj + n_passes * (fp8_rmw_pj + 0.125 * fp8_arr_pj)
         return raw_lat_ns, en_pj, n_passes
 
-    if gdn_mode == "deltalog_periodic_sync":
+    if gdn_mode in ("deltalog_periodic_sync", "deltalog_async"):
         if w_v <= 1:
             return 0.0, 0.0, 0
-        # DeltaLog (arXiv:2608.15533) deferred materialization without speculative prefix HW or async hiding:
-        # Full accept appends to periodic merge (avg k_v/8 merges); partial accept requires checkpoint restore + merge
+        # DeltaLog (arXiv:2608.15533) deferred materialization:
+        # Full accept appends to periodic merge (avg k_v/8 merges); partial accept requires checkpoint restore + merge.
+        # deltalog_async overlaps the flush behind Tier-1 NMP draft(t+1) to isolate cross-tier overlap from Rank-k fusion.
         if k_v >= w_v:
             frac_merge = float(k_v) / 8.0
             raw_lat_ns = frac_merge * fp8_pass_ns * scale
             en_pj = log_write_pj + frac_merge * (fp8_rmw_pj + fp8_arr_pj)
-            return raw_lat_ns, en_pj, int(math.ceil(frac_merge))
+            n_p = int(math.ceil(frac_merge))
+        else:
+            n_p = int(math.ceil(float(k_v) / float(k_unroll)))
+            restore_ns = 0.5 * fp8_pass_ns * scale  # synchronous pre-round anchor state restore (15 MiB read copy)
+            raw_lat_ns = restore_ns + (1 + k_v + n_p) * 2.0 * scale + n_p * fp8_pass_ns * scale
+            en_pj = log_write_pj + 0.5 * fp8_rmw_pj + n_p * (fp8_rmw_pj + fp8_arr_pj)
+        if gdn_mode == "deltalog_async":
+            return max(0.0, raw_lat_ns - max(0.0, float(draft_overlap_ns))), en_pj, n_p
+        return raw_lat_ns, en_pj, n_p
+
+    if gdn_mode == "specla_verify_fused":
+        if w_v <= 1:
+            return 0.0, 0.0, 0
+        # SpecLA (arXiv:2607.16673, Sec. 5.2) delayed state update folded into the next verification pass Verify(t+1):
+        # Eliminates the standalone state read pass (optimistic 0.5x SRAM writeback/advance per pass), but executes
+        # strictly on the Verify(t+1) critical path (zero overlap with Tier-1 Draft(t+1)) and requires dual factor
+        # buffering (2 x 2.8711 = 5.7422 MiB) inside 24 MiB on-die SRAM, shrinking on-chip KV from 627 to 333 tokens.
         n_passes = int(math.ceil(float(k_v) / float(k_unroll)))
-        restore_ns = 0.5 * fp8_pass_ns * scale  # synchronous pre-round anchor state restore (15 MiB read copy)
-        raw_lat_ns = restore_ns + (1 + k_v + n_passes) * 2.0 * scale + n_passes * fp8_pass_ns * scale
-        en_pj = log_write_pj + 0.5 * fp8_rmw_pj + n_passes * (fp8_rmw_pj + fp8_arr_pj)
+        setup_and_drain_ns = (1 + k_v + n_passes) * 2.0 * scale
+        raw_lat_ns = setup_and_drain_ns + n_passes * (0.5 * fp8_pass_ns) * scale
+        en_pj = log_write_pj + n_passes * (0.5 * fp8_rmw_pj + fp8_arr_pj)
         return raw_lat_ns, en_pj, n_passes
 
     if gdn_mode == "rankk_fp8_dual33mb_sync":
@@ -613,6 +634,7 @@ class V50SystemConfig(SystemConfig):
     ctrl_eval_latency_ns: float = 6.0  # Resolved from f_ctrl_mhz (12.0 ns @ 250 MHz 28nm; 6.0 ns @ 500 MHz 7nm)
     ctrl_eval_energy_pj: float = 399.9324
     gdn_state_mode: str = "rankk_fp8_24mb_async"
+    gdn_num_slices: int = 64
     gdn_sram_bw_gbps: float = 512.0
     gdn_sram_port_mode: str = "banked_1r1w"      # "banked_1r1w", "dp_8t_1r1w", "single_port_1rw_6t"
     probe_in_6t_sram: bool = False               # True eliminates on-die CIM area for 0-MiB All-NMP designs
@@ -1080,7 +1102,7 @@ class V50UnifiedSimulator(ResiSpecSimulator):
             gdn_cal_l, gdn_cal_e, _ = (
                 eval_v50_gdn_commit(
                     eff_gdn_mode, eff_n_gdn, max(1, w), exp_a_cal, self.yosys_v50, nmp_ev,
-                    cfg.gdn_sram_bw_gbps, ov_cal, cfg.gdn_sram_port_mode,
+                    cfg.gdn_sram_bw_gbps, ov_cal, cfg.gdn_sram_port_mode, cfg.gdn_num_slices,
                 )
                 if eff_n_gdn > 0 and w > 1
                 else (0.0, 0.0, 0)
@@ -1169,6 +1191,11 @@ class V50UnifiedSimulator(ResiSpecSimulator):
             c_hot, c_cold, c_conf, rew_scale = 0, 1, 0, 8
             base_costs = tuple(max(1, min(60000, int(round(en_u_means[w] - c_cold * cold_means[w])))) for w in tiers)
             predraft_cost_units = predraft_en_u
+        elif cfg.scheduler_policy == "footprint_only":
+            # RoutingSpec / SpecFit style: tracks total active cold expert footprint (|U E_t|) ONLY, zero bank-conflict weight
+            c_hot, c_cold, c_conf, rew_scale = 0, 1, 0, 8
+            base_costs = tuple(max(1, min(60000, int(round(lat_u_means[w] - c_cold * cold_means[w])))) for w in tiers)
+            predraft_cost_units = predraft_lat_u
         elif cfg.scheduler_policy == "ra_prism_edp":
             c_hot, c_cold, c_conf, rew_scale = 0, 1, 4, 14
             base_costs = tuple(
@@ -1229,6 +1256,9 @@ class V50UnifiedSimulator(ResiSpecSimulator):
         elif eff_n_gdn > 0 and cfg.use_dual_mode_gdn_sram and cfg.enable_hybrid_kv_partition:
             if "mxfp6" in eff_gdn_mode:
                 state_mib, log_mib = 11.71875, 2.8711
+            elif eff_gdn_mode == "specla_verify_fused":
+                # Dual factor buffer: holds pending accepted factors from round t alongside active Verify(t+1) factors
+                state_mib, log_mib = 15.0, 5.7422
             elif eff_gdn_mode == "rankk_fp8_dual33mb_sync":
                 state_mib, log_mib = 30.0, 2.8711
             elif eff_gdn_mode == "offchip_dram":
@@ -1316,7 +1346,7 @@ class V50UnifiedSimulator(ResiSpecSimulator):
         )
 
         sched_type = cfg.scheduler_policy
-        is_ra_prism = sched_type in ("ra_prism_lat", "ra_prism_edp", "ra_prism_energy")
+        is_ra_prism = sched_type in ("ra_prism_lat", "ra_prism_edp", "ra_prism_energy", "footprint_only")
         ctrl_hw = RAPRISMv5HardwareController(lambda_init_q8=lam_init_q8, lr_shift=cfg.rtl_lr_shift, use_uq816=cfg.use_uq816_ctrl)
         fp64_lam = float(lam_init_q8) / 256.0
         adaedl = AdaEDLScheduler()
@@ -1325,7 +1355,21 @@ class V50UnifiedSimulator(ResiSpecSimulator):
         vprism_sync = VanillaPRISMScheduler(cfg.tiers, host_sync_overhead=True, lr=0.015)
         vprism_onchip = VanillaPRISMScheduler(cfg.tiers, host_sync_overhead=False, lr=0.015)
         fine_prism = FinePRISMScheduler(cfg.tiers, lr=0.015)
+        hybridspec_sched = FinePRISMScheduler(cfg.tiers, lr=0.015)
         static_s = StaticWScheduler(cfg.static_width)
+
+        # Calibrate Layer-0 distinct expert footprint baseline on D_calib for HybridSpec-style (arXiv:2611.04055) selector
+        l0_mean_union: Dict[int, float] = {}
+        if sched_type == "hybridspec_nmp":
+            cal_ids_hs = np.where(cal_seq_m)[0]
+            for w_t in cfg.tiers:
+                u0_vals = []
+                for s_i in cal_ids_hs:
+                    st_c, ln_c = int(self.seq_start[s_i]), int(self.seq_len[s_i])
+                    pl_c = min(int(self.prompt_len[s_i]), max(0, ln_c - 1))
+                    for off_c in range(pl_c, min(ln_c - w_t, pl_c + 32), max(4, w_t)):
+                        u0_vals.append(float(np.unique(self.top8_ids[st_c + off_c : st_c + off_c + w_t, 0]).size))
+                l0_mean_union[w_t] = float(np.mean(u0_vals)) if u0_vals else float(min(self.num_experts, w_t * self.top_k))
 
         eff_f_ctrl_mhz = float(cfg.f_ctrl_mhz) if cfg.f_ctrl_mhz is not None else prof.f_ctrl_mhz
         eff_ctrl_lat_ns = (
@@ -1336,9 +1380,9 @@ class V50UnifiedSimulator(ResiSpecSimulator):
         eff_probe_mb = 1.0 if (cfg.use_4layer_probe and is_ext_bd and cfg.probe_quant_mode not in ("oracle", "none") and sched_type != "ar") else 0.0
         eff_state_mb = cfg.effective_state_sram_mb(self.arch)
         pinned_weight_mib = plan.draft_pinned_mib + plan.hot_pinned_mib + plan.staging_buffer_mib
-        has_gdn_hw = (eff_n_gdn > 0 and ("rankk" in eff_gdn_mode or "deltalog" in eff_gdn_mode) and sched_type != "ar")
+        has_gdn_hw = (eff_n_gdn > 0 and ("rankk" in eff_gdn_mode or "deltalog" in eff_gdn_mode or "specla" in eff_gdn_mode) and sched_type != "ar")
         is_mxfp6 = "mxfp6" in eff_gdn_mode
-        gdn_lane_scale = (82.0 / 64.0) if "1312lane" in eff_gdn_mode else 1.0
+        gdn_lane_scale = (82.0 / 64.0) if "1312lane" in eff_gdn_mode else (float(max(1, int(cfg.gdn_num_slices))) / 64.0)
         gdn_mm2_ov = (
             float(self.yosys_v50["gdn_commit_1024lane_4cluster_projection"].get("opensta_28nm_area_mm2", prof.gdn_1024lane_mm2))
             if prof.process_nm == 28
@@ -1457,6 +1501,7 @@ class V50UnifiedSimulator(ResiSpecSimulator):
             vprism_sync.lam = vp_lam_init
             vprism_onchip.lam = vp_lam_init
             fine_prism.lam = vp_lam_init
+            hybridspec_sched.lam = vp_lam_init
             s_succ_ema = 0.0
             t_trial_ema = 0.0
             hi_regime = 0.0
@@ -1482,8 +1527,11 @@ class V50UnifiedSimulator(ResiSpecSimulator):
                     b_draft = min(cfg.static_width, max_w_cap)
                 elif not cfg.adaptive_draft_budget:
                     b_draft = max_w_cap
-                elif sched_type in ("vanilla_prism_sync", "vanilla_prism_onchip", "fine_prism"):
-                    vp_obj = vprism_sync if sched_type == "vanilla_prism_sync" else (fine_prism if sched_type == "fine_prism" else vprism_onchip)
+                elif sched_type in ("vanilla_prism_sync", "vanilla_prism_onchip", "fine_prism", "hybridspec_nmp"):
+                    vp_obj = (
+                        vprism_sync if sched_type == "vanilla_prism_sync"
+                        else (fine_prism if sched_type == "fine_prism" else (hybridspec_sched if sched_type == "hybridspec_nmp" else vprism_onchip))
+                    )
                     b_draft = max(b_cands_valid, key=lambda b_t: exp_map_prior[b_t] - vp_obj.lam * flat_tier_costs[b_t])
                 elif is_ra_prism:
                     best_b = b_cands_valid[0]
@@ -1536,6 +1584,24 @@ class V50UnifiedSimulator(ResiSpecSimulator):
                     vp_obj = vprism_sync if sched_type == "vanilla_prism_sync" else (fine_prism if sched_type == "fine_prism" else vprism_onchip)
                     valid_tiers_exp = {w_t: (exp_map[w_t] if w_t <= min(b_draft, max_w_cap) else -1e6) for w_t in cfg.tiers}
                     W = min(max_w_cap, vp_obj.select_width(expected_accepts=valid_tiers_exp, flat_tier_costs=flat_tier_costs))
+                elif sched_type == "hybridspec_nmp":
+                    # HybridSpec (arXiv:2611.04055) device-resident Layer-0 router boundary correction:
+                    # Uses exact Layer-0 unique expert footprint ratio to adjust calibrated empirical tier costs (bank-blind).
+                    eff_cap = min(b_draft, max_w_cap)
+                    hs_costs: Dict[int, float] = {}
+                    valid_tiers_exp = {}
+                    for w_t in cfg.tiers:
+                        if w_t <= eff_cap:
+                            w_end_hs = min(ln, pos + w_t)
+                            u0_cur = float(np.unique(self.top8_ids[st + pos : st + w_end_hs, 0]).size)
+                            u0_ref = max(1.0, l0_mean_union.get(w_t, u0_cur))
+                            # MoE verification represents ~65% of target round cost; scale by Layer-0 footprint ratio
+                            hs_costs[w_t] = flat_tier_costs[w_t] * (0.35 + 0.65 * (u0_cur / u0_ref))
+                            valid_tiers_exp[w_t] = exp_map[w_t]
+                        else:
+                            hs_costs[w_t] = flat_tier_costs[w_t]
+                            valid_tiers_exp[w_t] = -1e6
+                    W = min(max_w_cap, hybridspec_sched.select_width(expected_accepts=valid_tiers_exp, flat_tier_costs=hs_costs))
                 elif is_ra_prism:
                     req_masks, exp_q8s, extra_colds, extra_confs = [], [], [], []
                     eff_cap = min(b_draft, max_w_cap)
@@ -1818,19 +1884,19 @@ class V50UnifiedSimulator(ResiSpecSimulator):
                 r_rb_l = r_rb_e = 0.0
                 if eff_n_gdn > 0 and w_act > 1:
                     ov_ns = float(draft_overlap_lut.get(b_draft, 0.0)) if (is_ext_bd and (pos + accepted < ln) and eff_gdn_mode.endswith("_async")) else 0.0
-                    ckey = (eff_gdn_mode, w_act, accepted, round(ov_ns, 2), cfg.gdn_sram_port_mode)
+                    ckey = (eff_gdn_mode, w_act, accepted, round(ov_ns, 2), cfg.gdn_sram_port_mode, cfg.gdn_num_slices)
                     if ckey not in gdn_commit_cache:
                         gdn_commit_cache[ckey] = eval_v50_gdn_commit(
                             eff_gdn_mode, eff_n_gdn, w_act, accepted, self.yosys_v50, nmp_ev,
-                            cfg.gdn_sram_bw_gbps, ov_ns, cfg.gdn_sram_port_mode,
+                            cfg.gdn_sram_bw_gbps, ov_ns, cfg.gdn_sram_port_mode, cfg.gdn_num_slices,
                         )
                     r_rb_l, r_rb_e, n_ps = gdn_commit_cache[ckey]
-                    raw_key = (eff_gdn_mode, w_act, accepted, cfg.gdn_sram_port_mode)
+                    raw_key = (eff_gdn_mode, w_act, accepted, cfg.gdn_sram_port_mode, cfg.gdn_num_slices)
                     if raw_key not in gdn_raw_cache:
-                        sync_mode = eff_gdn_mode.replace("_async", "_sync")
+                        sync_mode = "deltalog_periodic_sync" if eff_gdn_mode == "deltalog_async" else eff_gdn_mode.replace("_async", "_sync")
                         gdn_raw_cache[raw_key] = eval_v50_gdn_commit(
                             sync_mode, eff_n_gdn, w_act, accepted, self.yosys_v50, nmp_ev,
-                            cfg.gdn_sram_bw_gbps, 0.0, cfg.gdn_sram_port_mode,
+                            cfg.gdn_sram_bw_gbps, 0.0, cfg.gdn_sram_port_mode, cfg.gdn_num_slices,
                         )[0]
                     sum_gdn_passes += n_ps
                     sum_gdn_raw_ns += gdn_raw_cache[raw_key]
@@ -1911,6 +1977,11 @@ class V50UnifiedSimulator(ResiSpecSimulator):
                     r_ctrl_l = max(eff_ctrl_lat_ns, float(cfg.device_ctrl_latency_us) * 1000.0)
                     r_ctrl_e = float(cfg.device_ctrl_energy_pj) if cfg.device_ctrl_energy_pj > 0.0 else 45.0
                     fine_prism.observe(accepted=accepted, flat_cost_actual=flat_tier_costs[W])
+                elif sched_type == "hybridspec_nmp":
+                    # Device-resident latency (no Host-PCIe sync penalty, matching HybridSpec Appendix A.2)
+                    r_ctrl_l = max(eff_ctrl_lat_ns, float(cfg.device_ctrl_latency_us) * 1000.0)
+                    r_ctrl_e = float(cfg.device_ctrl_energy_pj) if cfg.device_ctrl_energy_pj > 0.0 else 45.0
+                    hybridspec_sched.observe(accepted=accepted, flat_cost_actual=hs_costs[W])
                 elif sched_type == "evict":
                     evict.observe(accepted=accepted, proposed=w_act)
                 elif sched_type == "dspark":

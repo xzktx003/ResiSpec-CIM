@@ -523,11 +523,11 @@ def render_fig2(st: StyleSpec, e1: Dict[str, Any]) -> None:
 
 
 # ==============================================================================
-# Fig 3: MoE Skew, W4A8 Probes & Po2 Bank Conflicts
+# Fig 3: MoE Skew, W4A8 Probes & Same-Footprint 16-Bank Conflict Spread
 # ==============================================================================
-def render_fig3(st: StyleSpec, e2: Dict[str, Any]) -> None:
+def render_fig3(st: StyleSpec, e2: Dict[str, Any], e12: Optional[Dict[str, Any]] = None) -> None:
     apply_rcparams(st)
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.0, 4.5))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.4, 4.6))
 
     # (a) Heavy-Tailed MoE Skew
     sk = e2["moe_routing_skew_3models"]
@@ -580,50 +580,117 @@ def render_fig3(st: StyleSpec, e2: Dict[str, Any]) -> None:
     style_axis(ax2, st)
     style_legend(ax2, st, loc="upper left", fontsize=7.1)
 
-    # (c) Bank Conflict & Spill Reduction
-    bc = e2["bank_conflict_and_spill_ablation"]
-    policies = [
-        "Modulo-Default (Spill=0)",
-        "CoactGraph-NoShadow (Spill=0)",
-        "Po2-Shadow25%-Spill0",
-        "Po2-Shadow25%-Spill2 (Ours)",
-    ]
-    short_p = ["Modulo", "GraphColor", "Po2-25%", "Po2+Spill2\n(Ours)"]
-    by_mp = {(r["config_name"].split(":")[0], r["policy_label"]): r for r in bc}
-    xm = np.arange(len(short_p))
-    w2 = 0.35
-    if not st.is_isscc:
-        ax3.axhspan(0.0, 3.0, color=st.env_pass_fc, alpha=0.26, zorder=0)
+    # (c) Same-Footprint 16-Bank Conflict Spread (Modulo vs DSATUR+Po2-25%+Spill2)
+    if e12 is not None and "same_footprint_bank_audit" in e12:
+        sf = e12["same_footprint_bank_audit"]["qwen36_35b"]
+        bins = [r for r in sf["by_exact_footprint"] if r["footprint_u"] in (16, 24, 32, 48, 64)]
+        xm = np.arange(len(bins))
+        us = [r["footprint_u"] for r in bins]
+        ideals = [r["ideal_uniform_depth"] for r in bins]
+        mod_min = [r["modulo_min"] for r in bins]
+        mod_med = [r["modulo_median"] for r in bins]
+        mod_p99 = [r["modulo_p99"] for r in bins]
+        mod_max = [r["modulo_max"] for r in bins]
+        mit_mean = [r["mitigated_mean"] for r in bins]
+        mit_p99 = [r["mitigated_p99"] for r in bins]
 
-    q36_d = [by_mp[("q36", p)]["mean_max_bank_depth"] for p in policies]
-    q30_d = [by_mp[("q30", p)]["mean_max_bank_depth"] for p in policies]
+        if not st.is_isscc:
+            ax3.axhspan(0.0, 4.0, color=st.env_pass_fc, alpha=0.22, zorder=0)
 
-    b36 = ax3.bar(xm - 0.5 * w2, q36_d, width=w2, color=st.hero_fill, edgecolor=st.hero_edge, lw=st.bar_lw, label="Qwen3.6-35B", zorder=3)
-    b30 = ax3.bar(xm + 0.5 * w2, q30_d, width=w2, color=st.green_fill, edgecolor=st.green_edge, lw=st.bar_lw, hatch="//", label="Qwen3-30B", zorder=3)
+        # Plot Modulo full min..max range (thin bar) + median..P99 thick bar
+        for i in range(len(bins)):
+            xi_m = xm[i] - 0.17
+            ax3.plot([xi_m, xi_m], [mod_min[i], mod_max[i]], color=st.hero_line, lw=1.6, zorder=3)
+            ax3.bar(
+                xi_m,
+                mod_p99[i] - mod_min[i],
+                bottom=mod_min[i],
+                width=0.26,
+                color=st.hero_fill,
+                edgecolor=st.hero_edge,
+                lw=st.bar_lw,
+                label="Modulo: Min–P99 (whisker=Max)" if i == 0 else None,
+                zorder=4,
+            )
+            ax3.scatter([xi_m], [mod_med[i]], color="#FFFFFF", edgecolor=st.hero_line, lw=1.3, s=28, zorder=5)
+            ax3.scatter([xi_m], [mod_max[i]], color=st.hero_line, marker="^", s=26, zorder=5)
 
-    for b in list(b36) + list(b30):
-        ax3.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.06, f"{b.get_height():.2f}", ha="center", va="bottom", fontsize=6.9, fontweight="bold")
+            xi_o = xm[i] + 0.17
+            ax3.bar(
+                xi_o,
+                mit_p99[i],
+                bottom=0.0,
+                width=0.26,
+                color=st.green_fill,
+                edgecolor=st.green_edge,
+                lw=st.bar_lw,
+                hatch="//",
+                label="DSATUR+Po2+Spill2 (P99 & Mean)" if i == 0 else None,
+                zorder=4,
+            )
+            ax3.scatter([xi_o], [mit_mean[i]], color="#FFFFFF", edgecolor=st.green_line, lw=1.3, s=28, zorder=5)
 
-    red_pct = 100.0 * (1.0 - q36_d[3] / q36_d[0])
-    add_gain_callout(
-        ax3,
-        st,
-        x_ref=-0.5 * w2,
-        x_tgt=3.0 - 0.5 * w2,
-        y_ref=q36_d[0],
-        y_tgt=q36_d[3],
-        text=f"-{red_pct:.1f}% Bank Depth",
-        text_xy=(1.45, 4.22),
-        x_arr=2.44,
-        fontsize=7.3,
-    )
-    ax3.set_xticks(xm)
-    ax3.set_xticklabels(short_p)
-    ax3.set_ylabel("Mean Max Cold Bank Depth / Layer")
-    ax3.set_title("(c) Po2 Shadow + Normal-Ch Spill")
-    ax3.set_ylim(0, 4.95)
-    style_axis(ax3, st)
-    style_legend(ax3, st, loc="upper right", fontsize=7.2)
+        ax3.plot(xm, ideals, color=st.gray_line, ls="--", lw=1.25, marker="o", ms=3.5, label="Ideal Uniform (U/16)", zorder=6)
+
+        # Highlight U=24 4.0x spread (2..8) and R^2 jump (0.714 -> 0.882)
+        ax3.annotate(
+            f"Same U=24:\n2–8 (4.0x)\nR²: {sf['overall_r2_footprint_u_on_dmod']:.2f}→{sf['overall_r2_footprint_u_on_dmit']:.2f}",
+            xy=(1 - 0.17, mod_max[1]),
+            xytext=(0.15, 9.15),
+            ha="left",
+            va="center",
+            fontsize=6.8,
+            fontweight="bold",
+            color=st.badge_fg,
+            bbox=dict(boxstyle="round,pad=0.22", fc=st.badge_fc, ec=st.badge_ec, lw=0.85),
+            arrowprops=dict(arrowstyle="->", lw=1.1, color=st.hero_line),
+            zorder=7,
+        )
+        # Annotate P99 reduction at U=64 (10 -> 5, -50%)
+        ax3.annotate(
+            f"-{bins[-1]['p99_reduction_pct']:.0f}% P99\n(10→5)",
+            xy=(4 + 0.17, mit_p99[-1] + 0.15),
+            xytext=(2.48, 9.65),
+            ha="center",
+            va="center",
+            fontsize=6.7,
+            fontweight="bold",
+            color=st.green_line,
+            bbox=dict(boxstyle="round,pad=0.18", fc="#FFFFFF", ec=st.green_edge, lw=0.8),
+            arrowprops=dict(arrowstyle="->", lw=1.0, color=st.green_line, connectionstyle="arc3,rad=-0.12"),
+            zorder=7,
+        )
+        ax3.set_xticks(xm)
+        ax3.set_xticklabels([f"U={u}" for u in us])
+        ax3.set_xlabel("Distinct Cold Experts / Layer (Footprint U)")
+        ax3.set_ylabel("Peak 16-Bank Queue Depth (Qwen3.6)")
+        ax3.set_title("(c) Same-Footprint 16-Bank Skew & Mitigation")
+        ax3.set_ylim(0, 12.2)
+        style_axis(ax3, st)
+        style_legend(ax3, st, loc="upper left", fontsize=6.4)
+    else:
+        bc = e2["bank_conflict_and_spill_ablation"]
+        policies = [
+            "Modulo-Default (Spill=0)",
+            "CoactGraph-NoShadow (Spill=0)",
+            "Po2-Shadow25%-Spill0",
+            "Po2-Shadow25%-Spill2 (Ours)",
+        ]
+        short_p = ["Modulo", "GraphColor", "Po2-25%", "Po2+Spill2\n(Ours)"]
+        by_mp = {(r["config_name"].split(":")[0], r["policy_label"]): r for r in bc}
+        xm = np.arange(len(short_p))
+        w2 = 0.35
+        q36_d = [by_mp[("q36", p)]["mean_max_bank_depth"] for p in policies]
+        q30_d = [by_mp[("q30", p)]["mean_max_bank_depth"] for p in policies]
+        ax3.bar(xm - 0.5 * w2, q36_d, width=w2, color=st.hero_fill, edgecolor=st.hero_edge, lw=st.bar_lw, label="Qwen3.6-35B", zorder=3)
+        ax3.bar(xm + 0.5 * w2, q30_d, width=w2, color=st.green_fill, edgecolor=st.green_edge, lw=st.bar_lw, hatch="//", label="Qwen3-30B", zorder=3)
+        ax3.set_xticks(xm)
+        ax3.set_xticklabels(short_p)
+        ax3.set_ylabel("Mean Max Cold Bank Depth / Layer")
+        ax3.set_title("(c) Po2 Shadow + Normal-Ch Spill")
+        ax3.set_ylim(0, 4.95)
+        style_axis(ax3, st)
+        style_legend(ax3, st, loc="upper right", fontsize=7.2)
 
     save_figure(fig, st, "fig3_moe_skew_w4a8_probes_and_po2_conflicts")
 
@@ -999,7 +1066,7 @@ def render_fig7(st: StyleSpec, e3: Dict[str, Any], e4: Dict[str, Any]) -> None:
         10: ("L10: GDN Seq-24M Replay", "[SUB-OPT]"),
         11: ("L11: GDN Dual-33M Sync", "[AREA-BOUND]"),
         12: ("L12: GDN MXFP6-Async", "[HI-KV OPT]"),
-        13: ("L13: Blind No-Probe", "[KEPT: PROBE]"),
+        13: ("L13: Remove W4A8 Probe", "[OPTIONAL]"),
         14: ("L14: Approx TieBreak e=0.02", "[APPROX-ONLY]"),
         15: ("L15: 12.5M @ 64G Serial", "[BW-BOUND]"),
         16: ("L16: 512G DB (Write Cap)", "[BW-BOUND]"),
@@ -2214,36 +2281,54 @@ def render_fig13(st: StyleSpec, e10: Dict[str, Any], e11: Dict[str, Any]) -> Non
 
 
 # ==============================================================================
-# Fig 14: Tail-Stall Distribution (40.0x Callout), Controller Audit, Sensitivity & Batch
+# Fig 14: Tail-Stall Distribution (vs DeltaLog/SpecLA/Slices), Controller Audit, Sensitivity & Batch
 # ==============================================================================
-def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
+def render_fig14(st: StyleSpec, e11: Dict[str, Any], e12: Optional[Dict[str, Any]] = None) -> None:
     apply_rcparams(st)
-    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.4, 9.8))
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.8, 10.0))
 
-    # (a) Exposed GDN stall statistics and DeltaLog comparison
+    # (a) Exposed GDN stall statistics including DeltaLog, SpecLA verify-fused, and 32/64-slice async
     tail = e11["p0_5_and_p1_4_deltalog_and_tail_stall"]
-    order = [
-        ("seq_sram_24mb_sync", "Seq-SRAM\nSync"),
-        ("rankk_fp8_sync", "Rank-k\nFP8 Sync"),
-        ("deltalog_periodic_sync_arXiv2608", "DeltaLog\nPeriodic Sync"),
-        ("offchip_dram_sync", "Off-Chip\nDRAM Sync"),
-        ("rankk_fp8_async_1RW_6T", "Rank-k Async\n(1RW-6T)"),
-        ("rankk_fp8_async_Banked1R1W", "This Work\n(Banked-1R1W)"),
-        ("rankk_mxfp6_1312L_async", "MXFP6 Async\n(1312-Lane)"),
-    ]
     by_n = {r["config_name"]: r for r in tail}
-    lbls = [lbl for _, lbl in order]
-    raw_means = [by_n[k]["gdn_mean_exposed_us"] for k, _ in order]
+    if e12 is not None and "gdn_competitive_and_slice_scaling" in e12:
+        g2k = e12["gdn_competitive_and_slice_scaling"]["28nm_16ch_18m_ctx2k"]
+        order_rows = [
+            ("Seq-SRAM\nSync", by_n["seq_sram_24mb_sync"]["gdn_mean_exposed_us"], by_n["seq_sram_24mb_sync"]["gdn_exposed_p95_us"], by_n["seq_sram_24mb_sync"]["gdn_exposed_p99_us"], by_n["seq_sram_24mb_sync"]["gdn_exposed_max_us"], by_n["seq_sram_24mb_sync"]["gdn_exposed_nonzero_pct"], True),
+            ("HybridSpec\nRank-k Sync", by_n["rankk_fp8_sync"]["gdn_mean_exposed_us"], by_n["rankk_fp8_sync"]["gdn_exposed_p95_us"], by_n["rankk_fp8_sync"]["gdn_exposed_p99_us"], by_n["rankk_fp8_sync"]["gdn_exposed_max_us"], by_n["rankk_fp8_sync"]["gdn_exposed_nonzero_pct"], True),
+            ("DeltaLog\nSync", by_n["deltalog_periodic_sync_arXiv2608"]["gdn_mean_exposed_us"], by_n["deltalog_periodic_sync_arXiv2608"]["gdn_exposed_p95_us"], by_n["deltalog_periodic_sync_arXiv2608"]["gdn_exposed_p99_us"], by_n["deltalog_periodic_sync_arXiv2608"]["gdn_exposed_max_us"], by_n["deltalog_periodic_sync_arXiv2608"]["gdn_exposed_nonzero_pct"], True),
+            ("SpecLA\nVerify-Fused", g2k["specla_verify_fused_64s"]["gdn_exposed_us"], g2k["specla_verify_fused_64s"]["gdn_p95_us"], g2k["specla_verify_fused_64s"]["gdn_p99_us"], g2k["specla_verify_fused_64s"]["gdn_max_us"], g2k["specla_verify_fused_64s"]["gdn_nonzero_pct"], True),
+            ("Rank-k Async\n(32-Sl, 2.3mm²)", g2k["rankk_fp8_async_32s"]["gdn_exposed_us"], g2k["rankk_fp8_async_32s"]["gdn_p95_us"], g2k["rankk_fp8_async_32s"]["gdn_p99_us"], g2k["rankk_fp8_async_32s"]["gdn_max_us"], g2k["rankk_fp8_async_32s"]["gdn_nonzero_pct"], False),
+            ("This Work\n(64-Sl 1R1W)", by_n["rankk_fp8_async_Banked1R1W"]["gdn_mean_exposed_us"], by_n["rankk_fp8_async_Banked1R1W"]["gdn_exposed_p95_us"], by_n["rankk_fp8_async_Banked1R1W"]["gdn_exposed_p99_us"], by_n["rankk_fp8_async_Banked1R1W"]["gdn_exposed_max_us"], by_n["rankk_fp8_async_Banked1R1W"]["gdn_exposed_nonzero_pct"], False),
+            ("DeltaLog\nAsync (FP8)", g2k["deltalog_async_64s"]["gdn_exposed_us"], g2k["deltalog_async_64s"]["gdn_p95_us"], g2k["deltalog_async_64s"]["gdn_p99_us"], g2k["deltalog_async_64s"]["gdn_max_us"], g2k["deltalog_async_64s"]["gdn_nonzero_pct"], False),
+        ]
+    else:
+        order = [
+            ("seq_sram_24mb_sync", "Seq-SRAM\nSync"),
+            ("rankk_fp8_sync", "Rank-k\nFP8 Sync"),
+            ("deltalog_periodic_sync_arXiv2608", "DeltaLog\nPeriodic Sync"),
+            ("offchip_dram_sync", "Off-Chip\nDRAM Sync"),
+            ("rankk_fp8_async_1RW_6T", "Rank-k Async\n(1RW-6T)"),
+            ("rankk_fp8_async_Banked1R1W", "This Work\n(Banked-1R1W)"),
+            ("rankk_mxfp6_1312L_async", "MXFP6 Async\n(1312-Lane)"),
+        ]
+        order_rows = [
+            (lbl, by_n[k]["gdn_mean_exposed_us"], by_n[k]["gdn_exposed_p95_us"], by_n[k]["gdn_exposed_p99_us"], by_n[k]["gdn_exposed_max_us"], by_n[k]["gdn_exposed_nonzero_pct"], i < 4)
+            for i, (k, lbl) in enumerate(order)
+        ]
+
+    lbls = [r[0] for r in order_rows]
+    raw_means = [r[1] for r in order_rows]
+    raw_p95s = [r[2] for r in order_rows]
     means = [max(0.035, v) for v in raw_means]
-    p95s = [max(0.035, by_n[k]["gdn_exposed_p95_us"]) for k, _ in order]
-    p99s = [max(0.035, by_n[k]["gdn_exposed_p99_us"]) for k, _ in order]
-    maxs = [max(0.035, by_n[k]["gdn_exposed_max_us"]) for k, _ in order]
-    nzs = [by_n[k]["gdn_exposed_nonzero_pct"] for k, _ in order]
+    p95s = [max(0.035, v) for v in raw_p95s]
+    p99s = [max(0.035, r[3]) for r in order_rows]
+    maxs = [max(0.035, r[4]) for r in order_rows]
+    nzs = [r[5] for r in order_rows]
 
     if not st.is_isscc:
-        ax1.axhspan(0.03, 1.6, color=st.env_pass_fc, alpha=0.30, zorder=0)
+        ax1.axhspan(0.03, 1.8, color=st.env_pass_fc, alpha=0.30, zorder=0)
 
-    x = np.arange(len(order))
+    x = np.arange(len(order_rows))
     bw = 0.24
     ax1.bar(x - bw, means, width=bw, color=st.hero_fill, edgecolor=st.hero_edge, lw=st.bar_lw, label="Mean Exposed Stall (us)", zorder=3)
     ax1.bar(x, p95s, width=bw, color=st.blue_fill, edgecolor=st.blue_edge, lw=st.bar_lw, hatch="//", label="P95 Exposed Stall (us)", zorder=3)
@@ -2252,12 +2337,11 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
     ax1.set_yscale("log")
     ax1.set_ylim(0.03, 14000.0)
 
-    # Staggered placements ABOVE the purple Max Round Tail line for sync configs (i=0..3) so 32.97 (100%) and 30.27 (100%) NEVER touch the purple line or P95 bars!
-    sync_label_ys = [1050.0, 220.0, 130.0, 310.0]
-    for i in range(len(order)):
+    sync_label_ys = [1050.0, 210.0, 140.0, 75.0]
+    for i in range(len(order_rows)):
         mval = raw_means[i]
         xm_bar = x[i] - bw
-        if i < 4:
+        if order_rows[i][6]:
             yt = sync_label_ys[i]
             ax1.plot([xm_bar, xm_bar], [means[i] * 1.04, yt * 0.88], color=st.hero_line, lw=0.75, ls=":", zorder=5)
             ax1.text(
@@ -2266,27 +2350,26 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
                 f"{mval:.2f}\n({nzs[i]:.0f}%)",
                 ha="center",
                 va="bottom",
-                fontsize=6.3,
+                fontsize=6.2,
                 fontweight="bold",
                 color="#0F172A",
                 bbox=dict(boxstyle="round,pad=0.13", fc="#FFFFFF", ec=st.hero_edge, lw=0.6, alpha=0.94),
                 zorder=6,
             )
         else:
-            # Async modes: P95=0 leaves middle slot wide open and Max line is 50x higher at 48..123 us!
-            y_async = means[i] * (1.45 if i != 5 else 1.28)
+            y_async = means[i] * (1.42 if i != 5 else 1.28)
             ax1.text(
                 xm_bar - 0.04,
                 y_async,
                 f"{mval:.2f}\n({nzs[i]:.1f}%)",
                 ha="center",
                 va="bottom",
-                fontsize=6.4,
+                fontsize=6.2,
                 fontweight="bold",
                 color=st.hero_line,
                 zorder=6,
             )
-            if by_n[order[i][0]]["gdn_exposed_p95_us"] == 0.0:
+            if raw_p95s[i] == 0.0:
                 ax1.text(x[i], 0.042, "P95=0", ha="center", va="bottom", fontsize=5.9, color=st.blue_line, fontweight="bold", rotation=90, zorder=6)
 
     # 40.0x Lower Stall Callout (DeltaLog 27.85 us -> This Work Banked-1R1W 0.70 us)
@@ -2302,56 +2385,79 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
         zorder=6,
     )
     ax1.text(
-        4.35,
-        8.2,
-        f"{stall_ratio:.1f}x Lower Stall\nvs DeltaLog",
+        4.65,
+        8.6,
+        f"{stall_ratio:.1f}x vs DeltaLog\n23.6x vs SpecLA",
         ha="center",
         va="center",
-        fontsize=7.2,
+        fontsize=6.9,
         fontweight="bold",
         color=st.badge_fg,
-        bbox=dict(boxstyle="square,pad=0.22" if st.is_isscc else "round,pad=0.22", fc=st.badge_fc, ec=st.badge_ec, lw=0.95),
+        bbox=dict(boxstyle="square,pad=0.20" if st.is_isscc else "round,pad=0.20", fc=st.badge_fc, ec=st.badge_ec, lw=0.95),
         zorder=7,
     )
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels(lbls, fontsize=7.3)
+    ax1.set_xticklabels(lbls, fontsize=6.9)
     ax1.set_ylabel("Exposed GDN Commit Stall (us, log)")
-    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog")
+    ax1.set_title("(a) GDN Stall Statistics vs. DeltaLog, SpecLA & 32-Slice")
     style_axis(ax1, st)
-    style_legend(ax1, st, loc="upper right", ncol=2, fontsize=6.9)
+    style_legend(ax1, st, loc="upper right", ncol=2, fontsize=6.7)
 
-    # (b) On-Chip Controller Latency vs Host-Sync Slowdown
+    # (b) Competitive Width Controllers & On-Die vs Host-Sync Slowdown
     ctrl_rows = e11["p1_2_controller_latency_comparison"]
-    c_order = [
-        ("HW_RA_PRISM_0.012us", "HW RA-PRISM\n(12 ns, Ours)"),
-        ("SW_RAPRISM_Equiv_0.5us", "OnChip SW\n(0.5 us)"),
-        ("SW_RAPRISM_Equiv_2.0us", "OnChip SW\n(2.0 us)"),
-        ("SW_RAPRISM_Equiv_15.0us", "OnChip SW\n(15 us)"),
-        ("OnChip_RISCV_0.5us", "RISC-V Fine\n(0.5 us)"),
-        ("OnChip_RISCV_15.0us", "RISC-V Fine\n(15 us)"),
-        ("HostSync_15pct", "Host-Sync\n(15% RTT)"),
-        ("HostSync_40pct", "Host-Sync\n(40% RTT)"),
-    ]
     c36 = {r["config_name"]: r for r in ctrl_rows if r["model"] == "qwen36_35b"}
     c30 = {r["config_name"]: r for r in ctrl_rows if r["model"] == "qwen3_30b"}
-    t36 = [c36[k]["throughput_tok_s"] for k, _ in c_order]
-    t30 = [c30[k]["throughput_tok_s"] for k, _ in c_order]
-    s36 = [c36[k]["slowdown_pct"] for k, _ in c_order]
-    x2 = np.arange(len(c_order))
+    if e12 is not None and "spatial_2x2_cross_ablation" in e12:
+        sp36 = e12["spatial_2x2_cross_ablation"]["qwen36_35b"]["dsatur_po2_spill2"]
+        sp30 = e12["spatial_2x2_cross_ablation"]["qwen3_30b"]["dsatur_po2_spill2"]
+        sp36_mod = e12["spatial_2x2_cross_ablation"]["qwen36_35b"]["modulo_raw"]
+        sp30_mod = e12["spatial_2x2_cross_ablation"]["qwen3_30b"]["modulo_raw"]
+        ref36 = sp36["ra_prism_bank_aware"]["tps"]
+        bars_b = [
+            ("RA-PRISM\n(12 ns, Ours)", ref36, sp30["ra_prism_bank_aware"]["tps"]),
+            ("Fine-PRISM\n(On-Die)", sp36["fine_prism_ondie_12ns"]["tps"], sp30["fine_prism_ondie_12ns"]["tps"]),
+            ("Footprint-Only\n(4L Probe)", sp36["footprint_only_4l"]["tps"], sp30["footprint_only_4l"]["tps"]),
+            ("HybridSpec\n(L0 On-Die)", sp36["hybridspec_nmp_ondie_0p5us"]["tps"], sp30["hybridspec_nmp_ondie_0p5us"]["tps"]),
+            ("HybridSpec\n(Sync GDN)", sp36["hybridspec_full_sync_gdn"]["tps"], sp30["hybridspec_nmp_ondie_0p5us"]["tps"]),
+            ("HybridSpec\n(Modulo)", sp36_mod["hybridspec_full_sync_gdn"]["tps"], sp30_mod["hybridspec_nmp_ondie_0p5us"]["tps"]),
+            ("Host-Sync\n(15% RTT)", c36["HostSync_15pct"]["throughput_tok_s"], c30["HostSync_15pct"]["throughput_tok_s"]),
+            ("Host-Sync\n(40% RTT)", c36["HostSync_40pct"]["throughput_tok_s"], c30["HostSync_40pct"]["throughput_tok_s"]),
+        ]
+        t36 = [b[1] for b in bars_b]
+        t30 = [b[2] for b in bars_b]
+        s36 = [max(0.0, 100.0 * (1.0 - v / ref36)) for v in t36]
+        lbls_b = [b[0] for b in bars_b]
+    else:
+        c_order = [
+            ("HW_RA_PRISM_0.012us", "HW RA-PRISM\n(12 ns, Ours)"),
+            ("SW_RAPRISM_Equiv_0.5us", "OnChip SW\n(0.5 us)"),
+            ("SW_RAPRISM_Equiv_2.0us", "OnChip SW\n(2.0 us)"),
+            ("SW_RAPRISM_Equiv_15.0us", "OnChip SW\n(15 us)"),
+            ("OnChip_RISCV_0.5us", "RISC-V Fine\n(0.5 us)"),
+            ("OnChip_RISCV_15.0us", "RISC-V Fine\n(15 us)"),
+            ("HostSync_15pct", "Host-Sync\n(15% RTT)"),
+            ("HostSync_40pct", "Host-Sync\n(40% RTT)"),
+        ]
+        t36 = [c36[k]["throughput_tok_s"] for k, _ in c_order]
+        t30 = [c30[k]["throughput_tok_s"] for k, _ in c_order]
+        s36 = [c36[k]["slowdown_pct"] for k, _ in c_order]
+        lbls_b = [l for _, l in c_order]
+
+    x2 = np.arange(len(lbls_b))
     bw2 = 0.36
     b36 = ax2.bar(x2 - bw2 / 2, t36, width=bw2, color=st.hero_fill, edgecolor=st.hero_edge, lw=st.bar_lw, label="Qwen3.6-35B (tok/s)", zorder=3)
     b30 = ax2.bar(x2 + bw2 / 2, t30, width=bw2, color=st.blue_fill, edgecolor=st.blue_edge, lw=st.bar_lw, hatch="//", label="Qwen3-30B (tok/s)", zorder=3)
     for i, b in enumerate(b36):
-        tag = f"{b.get_height():.0f}\n(-{s36[i]:.1f}%)" if s36[i] >= 0.1 else f"{b.get_height():.0f}"
-        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 20, tag, ha="center", va="bottom", fontsize=6.4, fontweight="bold")
+        tag = f"{b.get_height():.0f}\n(-{s36[i]:.1f}%)" if s36[i] >= 0.4 else f"{b.get_height():.0f}"
+        ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 20, tag, ha="center", va="bottom", fontsize=6.2, fontweight="bold")
     ax2.set_xticks(x2)
-    ax2.set_xticklabels([l for _, l in c_order], fontsize=7.1, rotation=16, ha="right")
+    ax2.set_xticklabels(lbls_b, fontsize=6.9, rotation=16, ha="right")
     ax2.set_ylabel("Throughput (tok/s)")
-    ax2.set_ylim(0, max(t36) * 1.26)
-    ax2.set_title("(b) On-Chip 12 ns Controller vs Host-Sync RTT Slowdown")
+    ax2.set_ylim(0, max(t36) * 1.28)
+    ax2.set_title("(b) Competitive Controllers (HybridSpec/Footprint) & Host-Sync")
     style_axis(ax2, st)
-    style_legend(ax2, st, loc="upper right", fontsize=7.3)
+    style_legend(ax2, st, loc="upper right", fontsize=7.2)
 
     # (c) Parameter Sensitivity: NMP BW Sweep & Macro Density Uncertainty
     sens = e11["p1_5_parameter_sensitivity"]
@@ -2443,6 +2549,8 @@ def main() -> None:
     e8 = _load_v50("exp8_rtl_verification_and_sensitivity.json")
     e10 = _load_v50("exp10_p0_gdn_numerical_fidelity.json")
     e11 = _load_v50("exp11_p0_p1_system_and_architectural_audit.json")
+    e12_path = ROOT / "results/v50/exp12_competitive_baselines_and_bank_ablation.json"
+    e12 = json.loads(e12_path.read_text(encoding="utf-8")) if e12_path.exists() else None
 
     par = json.loads((HWDIR / "verilator_e2e_soc_parity.json").read_text(encoding="utf-8"))
     hil = json.loads((HWDIR / "live_qwen36_verilator_hil.json").read_text(encoding="utf-8"))
@@ -2453,7 +2561,7 @@ def main() -> None:
 
     for st in (STYLE_VA, STYLE_VC):
         render_fig2(st, e1)
-        render_fig3(st, e2)
+        render_fig3(st, e2, e12)
         render_fig4(st, ev, e4, e8)
         render_fig5(st, e3)
         render_fig6(st, e4, e6)
@@ -2464,7 +2572,7 @@ def main() -> None:
         render_fig11(st, par, hil, vcd_data)
         render_fig12(st, sig, soc_raw, gdn_raw)
         render_fig13(st, e10, e11)
-        render_fig14(st, e11)
+        render_fig14(st, e11, e12)
         pngs = sorted(st.out_dir.glob("*.png"))
         pdfs = sorted(st.out_dir.glob("*.pdf"))
         print(f"[{st.tag}] Generated {len(pngs)} PNGs and {len(pdfs)} PDFs in {st.out_dir}")

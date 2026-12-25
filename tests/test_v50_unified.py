@@ -349,3 +349,42 @@ def test_physical_pool_s1_slowdown_write_cap_and_power_identity() -> None:
     assert r_p1.exposed_stream_wait_ms == 0.0
     assert r_256.exposed_stream_wait_ms == pytest.approx(r_512.exposed_stream_wait_ms, rel=1e-6)
     assert r_256.throughput_tok_s == pytest.approx(r_512.throughput_tok_s, rel=1e-6)
+
+
+@pytest.mark.skipif(not Q36_TRACE.exists() or not BENCH_JSON.exists(), reason="Real coupled Qwen3.6 trace missing")
+def test_competitive_gdn_modes_slice_scaling_and_schedulers() -> None:
+    """Verify SpecLA-fused, DeltaLog-async, 16/32/64-slice Rank-k scaling, HybridSpec-NMP, and Footprint-Only schedulers."""
+    yp = json.loads(YOSYS_V50_JSON.read_text(encoding="utf-8"))
+
+    # 1. Slice scaling doubles/quadruples pass latency cleanly while async overlap hides 32-slice commits
+    l64, _, p64 = eval_v50_gdn_commit("rankk_fp8_24mb_sync", 30, 16, 5, yp, gdn_num_slices=64)
+    l32, _, p32 = eval_v50_gdn_commit("rankk_fp8_24mb_sync", 30, 16, 5, yp, gdn_num_slices=32)
+    l16, _, p16 = eval_v50_gdn_commit("rankk_fp8_24mb_sync", 30, 16, 5, yp, gdn_num_slices=16)
+    assert p64 == p32 == p16 == 1
+    assert l32 > 61440.0 and l16 > 122880.0 and l32 == pytest.approx(2.0 * l64, rel=0.01)
+
+    # 2. DeltaLog-async hides stall behind draft overlap; SpecLA-fused exposes critical-path verify writeback
+    l_dl_sync, _, _ = eval_v50_gdn_commit("deltalog_periodic_sync", 30, 16, 5, yp, draft_overlap_ns=0.0)
+    l_dl_async, _, _ = eval_v50_gdn_commit("deltalog_async", 30, 16, 5, yp, draft_overlap_ns=80000.0)
+    l_specla, _, _ = eval_v50_gdn_commit("specla_verify_fused", 30, 16, 5, yp, draft_overlap_ns=80000.0)
+    assert l_dl_sync > 45000.0 and l_dl_async == 0.0
+    assert 15000.0 < l_specla < 16000.0  # SpecLA cannot hide behind draft because it runs inside Verify(t+1)
+
+    # 3. End-to-end simulator check on Qwen3.6: 32-slice area < 64-slice area; HybridSpec-NMP & Footprint-Only run cleanly
+    bench = json.loads(BENCH_JSON.read_text(encoding="utf-8"))
+    sim = V50UnifiedSimulator(arch=QWEN36_35B_SPEC, trace_path=Q36_TRACE, consolidated_benchmarks=bench, dataset_label="Q36")
+    base_kw = dict(
+        draft_paradigm="dflash_6l", max_draft_w=16, weight_pool_mib=18.0,
+        bank_policy="po2_coact_graph_coloring", shadow_replication_ratio=0.25, spill_budget=2,
+        tiers=TIERS_8WAY, probe_quant_mode="w4a8", gdn_state_mode="rankk_fp8_24mb_async",
+    )
+    r_64 = sim.evaluate_v50(V50SystemConfig(name="rk64", scheduler_policy="ra_prism_lat", gdn_num_slices=64, **base_kw))
+    r_32 = sim.evaluate_v50(V50SystemConfig(name="rk32", scheduler_policy="ra_prism_lat", gdn_num_slices=32, **base_kw))
+    r_sl = sim.evaluate_v50(V50SystemConfig(name="specla", scheduler_policy="ra_prism_lat", **{**base_kw, "gdn_state_mode": "specla_verify_fused"}))
+    r_hs = sim.evaluate_v50(V50SystemConfig(name="hs", scheduler_policy="hybridspec_nmp", device_ctrl_latency_us=0.5, **{**base_kw, "use_4layer_probe": False, "probe_quant_mode": "none"}))
+    r_fp = sim.evaluate_v50(V50SystemConfig(name="fp", scheduler_policy="footprint_only", **base_kw))
+
+    assert r_32.area_mm2 < r_64.area_mm2
+    assert r_sl.gdn_mean_exposed_us > r_64.gdn_mean_exposed_us
+    assert r_64.throughput_tok_s > r_hs.throughput_tok_s > 1200.0
+    assert r_fp.throughput_tok_s > 1200.0
