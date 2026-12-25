@@ -237,6 +237,13 @@ Fig.~\ref{fig:arch_overview} shows ResiSpec-CIM vertically coupling a Tier-0 log
 
 Streaming \texttt{135.79{\normalfont--}195.56\,MiB} draft weights into a \texttt{32\,MiB} double-buffered CIM pool (\texttt{28nm-32MiB-DB256}) incurs \texttt{2,665.71\,ms} of cumulative write stalls. In \texttt{28nm-18MiB-CIM}, ResiSpec-CIM matches weight placement to reuse and write asymmetry. \textbf{On-Die Entry Pinning (\texttt{fc-CIM}):} Tier-0's \texttt{18.0\,MiB SCR=32} CIM pins the multi-layer hidden-state fusion matrix \texttt{fc.weight} (\texttt{17.0078\,MiB} + \texttt{0.99\,MiB} L0 slice on \texttt{Qwen3.6}, or \texttt{10.6250\,MiB} + \texttt{7.375\,MiB} L0 slice on \texttt{Qwen3-30B}), while an adjacent \texttt{1.0\,MiB} CIM macro holds the 4-layer \texttt{W4A8} routing probe, eliminating multi-layer feature-fusion I/O round-trips every round. \textbf{In-Place Near-Memory Draft (\texttt{NMP-Draft}):} The remaining \texttt{177.56\,MiB} (\texttt{DFlash-6L}) or \texttt{117.79\,MiB} (\texttt{DFlash2-5L}) decoder layers remain permanently striped across Tier-1's 16 3D-HB DRAM-NMP channels (\texttt{7.4{\normalfont--}11.1\,MiB/ch}) for in-place GEMV/GEMM and parallel \texttt{lm\_head} projection. Dynamic off-chip-to-CIM weight writes drop to zero (\texttt{dram\_\allowbreak weight\_\allowbreak write\_\allowbreak bytes = 0}), bypassing the \texttt{204.8\,GB/s} write ceiling. Section~\ref{subsec:dse_iso_area} also evaluates removing \texttt{fc-CIM} entirely under iso-area \texttt{0\,MiB All-NMP}.
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[trim=0 13 0 13,clip,width=0.90\textwidth]{figures/fig_hw_gdn_rankk_datapath.pdf}
+\caption{Rank-$k$ GDN commit engine with 64 slices, 1,024 lanes and 24\,MiB of interleaved SRAM. Each lane sums eight rank products and then adds the base term. The FP8 timeline compares asynchronous commit with sequential SRAM updates and periodic \texttt{DeltaLog} flushes~\cite{ref59_lin2026deltalog}.}
+\label{fig:hw_gdn_datapath}
+\end{figure*}
+
 \subsection{Four Reference Engineering Configurations}
 \label{subsec:four_configs}
 
@@ -264,13 +271,6 @@ With bank-exclusive scheduling ($t_{\mathrm{load\_start},t} = \max(t_{\mathrm{bu
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.59\textwidth]{figures/fig_hw_gdn_rankk_datapath.pdf}
-\caption{Hardware circuit schematic of the closed-loop 64-slice, \texttt{1,024-lane} Rank-$k$ GDN state transaction engine (\texttt{gdn\_rankk\_commit\_v5}, \texttt{9,216} \texttt{8$\times$8} multipliers, \texttt{4.5536\,mm$^2$} OpenSTA, \texttt{0.875\,W} VCD), \texttt{24.00\,MiB} odd/even \texttt{Banked-1R1W} 6T SRAM layout (\texttt{Block-32 E8M0 + E2M3}), and asynchronous draft-overlap commit timeline versus \texttt{Seq-SRAM} and \texttt{DeltaLog}~\cite{ref59_lin2026deltalog}.}
-\label{fig:hw_gdn_datapath}
-\end{figure*}
-
-\begin{figure*}[!t]
-\centering
 \includegraphics[width=0.59\textwidth]{figures/fig2_gdn_rankk_physics_and_partial_commit.pdf}
 \caption{(a) \texttt{24\,MiB} on-chip 6T SRAM partitioning across GDN state, Rank-1 Delta-Log FIFO, and hybrid KV window, (b) partial-acceptance commit latency scaling across $k_{\mathrm{acc}} \in [1, 16]$, and (c) \texttt{Qwen3.6-35B-A3B} throughput across GDN commit regimes.}
 \label{fig:gdn_physics}
@@ -281,7 +281,7 @@ With bank-exclusive scheduling ($t_{\mathrm{load\_start},t} = \max(t_{\mathrm{bu
 
 In \texttt{Qwen3.6-35B-A3B}'s 30 GDN layers~\cite{ref17_yang2025gdn}, \texttt{32} heads $\times$ $128 \times 128$ matrices occupy $30 \times 32 \times 128 \times 128 \times 1\,\mathrm{B} = 15,728,640\,\mathrm{B} = \mathbf{15.0000\,\mathrm{MiB}}$ in \texttt{FP8}. A 16-slot ring \texttt{Delta-Log FIFO} buffering Rank-1 tuples ($\mathbf{k}_t, \boldsymbol{\delta}_t \in \mathbb{R}^{32 \times 128}$ in BF16 plus $\alpha_t$, totaling $3,010,560\,\mathrm{B} = \mathbf{2.8711\,\mathrm{MiB}}$) shares the \texttt{24.00\,MiB} 6T SRAM (Fig.~\ref{fig:hw_gdn_datapath}, left, and Fig.~\ref{fig:gdn_physics}(a)), leaving \texttt{6.1289\,MiB} for the 10 full-attention layers (\textbf{\texttt{627} tokens} at $10,240\,\mathrm{B/tok}$).
 
-Exploiting bilinearity of $\mathbf{S}_t = \alpha_t \mathbf{S}_{t-1} + \mathbf{k}_t \boldsymbol{\delta}_t^\top$, an inverse-order polynomial decay prefix merger (\texttt{ST\_SETUP} in Fig.~\ref{fig:hw_gdn_datapath}) pre-fuses up to 8 steps per RMW pass:
+Exploiting bilinearity of $\mathbf{S}_t = \alpha_t \mathbf{S}_{t-1} + \mathbf{k}_t \boldsymbol{\delta}_t^\top$, the reverse-scan front end in Fig.~\ref{fig:hw_gdn_datapath} folds suffix decay factors into the updates during \texttt{ST\_SETUP}. Each RMW pass processes up to eight updates:
 \begin{equation}
 \mathbf{S}_{t_0 + k} = \Bigl(\prod_{j=1}^{k}\alpha_{t_0+j}\Bigr)\mathbf{S}_{t_0} + \sum_{j=1}^{k}\underbrace{\Bigl(\prod_{m=j+1}^{k}\alpha_{t_0+m}\Bigr)}_{\text{fused suffix decay}}\mathbf{k}_{t_0+j}\boldsymbol{\delta}_{t_0+j}^\top,
 \label{eq:gdn_rankk}

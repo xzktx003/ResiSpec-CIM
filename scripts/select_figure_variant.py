@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Switch any of the 16 canonical ResiSpec-CIM figures among multi-engine candidate variants (A/B/C/D, plus D2 for Figure 1)."""
+"""Switch any of the 16 canonical ResiSpec-CIM figures among multi-engine candidate variants (A/B/C/D, plus D2 for Figures 1 and 2)."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,7 @@ SCHEMATIC_MAP = {
         "B": CAND / "codex_hw/fig02_gdn_datapath_codex_isscc_v1",
         "C": CAND / "codex_hw/fig02_gdn_datapath_codex_jssc_v2",
         "D": CAND / "ai_schematics/fig02_gdn_datapath_ai_g0",
+        "D2": CAND / "ai_schematics/fig02_gdn_D/D2",
     },
     "fig_hw_raprism_po2_circuit": {
         "A": CAND / "agy_cad_hw/fig05_raprism_circuit_cad",
@@ -77,7 +78,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Select candidate figure styles for ResiSpec-CIM.")
     parser.add_argument("--all-data", choices=["A", "B", "C"], help="Apply style A (ISSCC Classic), B (Codex JSSC), or C (DAC Shaded) to all 13 data/waveform/GDSII plots")
     parser.add_argument("--all-hw", choices=["A", "B", "C"], help="Apply style A (CAD Precision), B (Codex ISSCC v1), or C (Codex JSSC v2) to all 3 hardware schematics")
-    parser.add_argument("--set", nargs=2, action="append", metavar=("STEM", "VARIANT"), default=[], help="Override a specific figure stem with variant A/B/C/D, or D2 for Figure 1")
+    parser.add_argument("--set", nargs=2, action="append", metavar=("STEM", "VARIANT"), default=[], help="Override a specific figure stem with variant A/B/C/D, or D2 for Figures 1 and 2")
     args = parser.parse_args()
 
     if args.all_hw:

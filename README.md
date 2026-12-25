@@ -62,8 +62,8 @@ CUDA_VISIBLE_DEVICES="" pytest tests/ -v
 # 2. Verify manuscript-to-JSON numerical integrity
 CUDA_VISIBLE_DEVICES="" python scripts/verify_v50_paper.py
 
-# 3. Reproduce the paper figures with D2 for Figure 1 and the light palette for Figure 3
-CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A --set fig1_v50_unified_architecture D2 --set fig2_gdn_rankk_physics_and_partial_commit C
+# 3. Reproduce the paper figures with D2 for Figures 1 and 2 and the light palette for Figure 3
+CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A --set fig1_v50_unified_architecture D2 --set fig_hw_gdn_rankk_datapath D2 --set fig2_gdn_rankk_physics_and_partial_commit C
 
 # 4. Compile the English IEEEtran LaTeX paper (requires pdflatex + bibtex)
 make -C paper_latex
