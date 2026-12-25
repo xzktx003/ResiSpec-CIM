@@ -63,8 +63,8 @@ CUDA_VISIBLE_DEVICES="" pytest tests/ -v
 # 2. Verify manuscript-to-JSON numerical integrity
 CUDA_VISIBLE_DEVICES="" python scripts/verify_v50_paper.py
 
-# 3. Reproduce the paper figures with D2 for Figures 1 and 2 and the light palette for Figures 3, 4, and 6
-CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data A --set fig1_v50_unified_architecture D2 --set fig_hw_gdn_rankk_datapath D2 --set fig2_gdn_rankk_physics_and_partial_commit C --set fig3_moe_skew_w4a8_probes_and_po2_conflicts C --set fig4_dual_rtl_pipeline_and_uq816_convergence C
+# 3. Reproduce the 16 figures in the manuscript
+CUDA_VISIBLE_DEVICES="" python scripts/select_figure_variant.py --all-hw A --all-data C --set fig1_v50_unified_architecture D2 --set fig_hw_gdn_rankk_datapath D2
 
 # 4. Compile the English IEEEtran LaTeX paper (requires pdflatex + bibtex)
 make -C paper_latex
@@ -79,7 +79,7 @@ make -C paper_latex
 
 `make -C paper_latex` builds both PDFs and the arXiv source archive. The separate review archive omits the author definitions and repository URL. Setting `\anonymoustrue` in [main.tex](paper_latex/main.tex) hides them in the PDF but leaves them in the source.
 
-[Figure 4](paper_latex/figures/fig3_moe_skew_w4a8_probes_and_po2_conflicts.pdf) uses variant C. Its filename starts with `fig3_moe_skew`.
+Figures 1 and 2 use D2. Figure 5 uses A. Figures 3, 4 and 6–16 use C (DAC light). The filenames follow the plotting scripts, so [Figure 4](paper_latex/figures/fig3_moe_skew_w4a8_probes_and_po2_conflicts.pdf) starts with `fig3_moe_skew`.
 
 ---
 
