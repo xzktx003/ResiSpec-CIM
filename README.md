@@ -77,7 +77,7 @@ make -C paper_latex
 | Preprint with authors, affiliation, contact email and repository link | [Preprint PDF](paper_latex/ResiSpec_CIM_arXiv.pdf) | [arXiv source archive](paper_latex/ResiSpec_CIM_arXiv_source.tar.gz) |
 | Anonymous review copy | [Review PDF](paper_latex/ResiSpec_CIM_DoubleBlind.pdf) | [Anonymized source archive](paper_latex/ResiSpec_CIM_DoubleBlind_source.tar.gz) |
 
-`make -C paper_latex` builds both PDFs and the arXiv source archive. The separate review archive omits the author definitions and repository URL. Setting `\anonymoustrue` in [main.tex](paper_latex/main.tex) hides them in the PDF but leaves them in the source.
+`make -C paper_latex` builds both 16-page PDFs and both source archives. The separate review archive omits the author definitions and repository URL. Setting `\anonymoustrue` in [main.tex](paper_latex/main.tex) hides them in the PDF but leaves them in the source.
 
 Figures 1 and 2 use D2. Figure 5 uses D ([SVG](paper_latex/figures/fig_hw_raprism_po2_circuit.svg), [editable SVG](paper_latex/figures/fig_hw_raprism_po2_circuit.editable.svg), [vector PDF](paper_latex/figures/fig_hw_raprism_po2_circuit.pdf)). Figures 3, 4 and 6–16 use C (DAC light). The filenames follow the plotting scripts, so [Figure 4](paper_latex/figures/fig3_moe_skew_w4a8_probes_and_po2_conflicts.pdf) starts with `fig3_moe_skew`.
 
