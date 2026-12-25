@@ -981,7 +981,7 @@ def layout_image(a, meta, soc):
                 0.11,
                 0.82,
                 0.78,
-                f"gdn_rankk_commit ({exp(1)['gdn_physics_exact']['num_mac16_slices']}-Slice Core)",
+                "gdn_rankk_commit_v5 (1-Slice)",
                 "#5AEBFF",
             )
         ]

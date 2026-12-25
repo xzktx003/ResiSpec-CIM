@@ -1891,12 +1891,12 @@ def render_fig12(st: StyleSpec, sig: Dict[str, Any], soc_raw: np.ndarray, gdn_ra
     ax_a.set_title(f"(a) Full SoC GDSII: resispec_soc_top_v5\n({soc_w:.0f}x{soc_h:.0f} um, {soc_m['stdcell_refs']:,} Cells, 0 DRC)", fontsize=9.6)
     style_axis(ax_a, st)
 
-    # (b) GDN 64-Slice Engine GDSII Floorplan
+    # (b) Placed and routed GDN macro with one 16-lane MAC slice
     ax_b = fig.add_subplot(gs_top[0, 1])
     gdn_w, gdn_h = gdn_m["die_width_um"], gdn_m["die_height_um"]
     gdn_img, gdn_ext = prepare_gds_canvas(gdn_raw, gdn_w, gdn_h, st.is_isscc)
     ax_b.imshow(gdn_img, extent=gdn_ext, origin="upper", interpolation="bilinear", zorder=1)
-    draw_macro_partition(ax_b, (28, 88, 285, 455), "gdn_rankk_commit_v5 (64-Slice)\nRank-k Outer-Product MAC Array", "#FB7185", "#B91C1C", st.is_isscc, "top_left")
+    draw_macro_partition(ax_b, (28, 88, 285, 455), "gdn_rankk_commit_v5 (1-Slice)\nRank-k Outer-Product MAC Array", "#FB7185", "#B91C1C", st.is_isscc, "top_left")
     draw_macro_partition(ax_b, (322, 245, 238, 295), "Banked 1R1W State\nSRAM RMW Ports", "#38BDF8", "#1D4ED8", st.is_isscc, "top_right")
     draw_macro_partition(ax_b, (322, 48, 238, 182), "Decay & E8M0\nScale Datapath", "#FACC15", "#B45309", st.is_isscc, "bottom_right")
     draw_scale_bar(ax_b, 26.0, 22.0, 200.0, gdn_h, st.is_isscc)
@@ -2220,7 +2220,7 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
     apply_rcparams(st)
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.4, 9.8))
 
-    # (a) Exposed GDN Tail-Stall Distribution (ZERO OVERLAPS + 40.0x Lower Stall Callout)
+    # (a) Exposed GDN stall statistics and DeltaLog comparison
     tail = e11["p0_5_and_p1_4_deltalog_and_tail_stall"]
     order = [
         ("seq_sram_24mb_sync", "Seq-SRAM\nSync"),
@@ -2317,7 +2317,7 @@ def render_fig14(st: StyleSpec, e11: Dict[str, Any]) -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(lbls, fontsize=7.3)
     ax1.set_ylabel("Exposed GDN Commit Stall (us, log)")
-    ax1.set_title("(a) GDN Tail-Stall Distribution & DeltaLog [59] Comparison")
+    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog [59]")
     style_axis(ax1, st)
     style_legend(ax1, st, loc="upper right", ncol=2, fontsize=6.9)
 

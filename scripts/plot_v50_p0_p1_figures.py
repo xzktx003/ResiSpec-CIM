@@ -173,7 +173,7 @@ def plot_fig13_gdn_and_iso_area(e10: Dict[str, Any], e11: Dict[str, Any]) -> Non
 def plot_fig14_p1_audits(e11: Dict[str, Any]) -> None:
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(14.2, 9.6))
 
-    # (a) P0-5 & P1-4: Exposed GDN Tail Stall Distribution (Mean / P50 / P95 / P99 / Max) + DeltaLog
+    # (a) P0-5 & P1-4: Exposed GDN stall statistics (mean, P95, P99, max) + DeltaLog
     tail = e11["p0_5_and_p1_4_deltalog_and_tail_stall"]
     order = [
         ("seq_sram_24mb_sync", "Seq-SRAM\nSync"),
@@ -208,7 +208,7 @@ def plot_fig14_p1_audits(e11: Dict[str, Any]) -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(lbls, fontsize=7.5)
     ax1.set_ylabel("Exposed GDN Commit Stall (us, log)")
-    ax1.set_title("(a) GDN Tail-Stall Distribution & DeltaLog [59] Comparison (Qwen3.6)")
+    ax1.set_title("(a) GDN Commit Stall Statistics and DeltaLog [59] (Qwen3.6)")
     ax1.legend(loc="upper right", fontsize=7.2)
 
     # (b) P1-2: Controller Latency vs Host-Sync Slowdown
